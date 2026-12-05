@@ -1,0 +1,2572 @@
+[
+  {
+    "event_id": "AbyssalBaths",
+    "confidence": "estimated",
+    "history": [
+      {
+        "date": "2026-06-06",
+        "note": "初版作成。HP変動やMaxHP増加があるが直接的なカード選択・生成を伴わないため仮で0に設定。要実機検証。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Immerse",
+            "next_page": "IMMERSE_STATE",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Abstain",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "IMMERSE_STATE": {
+        "options": [
+          {
+            "id": "Linger",
+            "next_page": "IMMERSE_STATE",
+            "rng_consumption": 0
+          },
+          {
+            "id": "ExitBaths",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Amalgamator",
+    "confidence": "estimated",
+    "history": [
+      {
+        "date": "2026-06-06",
+        "note": "初版作成。デッキからのカード削除と新カード生成・追加を伴うため仮で2に設定。要実機検証。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "CombineStrikes",
+            "next_page": "FINISHED",
+            "rng_consumption": 2
+          },
+          {
+            "id": "CombineDefends",
+            "next_page": "FINISHED",
+            "rng_consumption": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "AromaOfChaos",
+    "confidence": "estimated",
+    "history": [
+      {
+        "date": "2026-12-03",
+        "note": "初版作成。LetGoはイベント固有のRngを使用してTransformを行うため報酬RNG消費は0と推定。MaintainControlは確定アップグレードのため0。要実機検証。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "LetGo",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "transform_selected_cards", "count": 1, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "MaintainControl",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "BattlewornDummy",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Setting1勝利時のみOwner.PlayerRng.Rewards.NextItem()で報酬RNGを1消費。Setting2/3はイベント固有Rngを使用するため報酬RNG消費は0。時間切れ敗北時はすべて0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Setting1",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              { "type": "potion_reward_next_item", "count": 1, "rng": "rewards", "condition": "on_win" }
+            ]
+          },
+          {
+            "id": "Setting2",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "upgrade_random_card", "count": 1, "rng": "event_rng", "condition": "on_win" }
+            ]
+          },
+          {
+            "id": "Setting3",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 1, "rng": "event_rng", "condition": "on_win" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "BrainLeech",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはCurrentActIndex < 2。ShareKnowledgeはCreateForRewardで自キャラプール5枚抽選、Ripは無色プール3枚分のCardRewardを生成し、どちらもPlayerRng.Rewardsを消費する。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "ShareKnowledge",
+            "next_page": "FINISHED",
+            "rng_consumption": 5,
+            "rng_actions": [
+              { "type": "create_for_reward", "pool": "character", "count": 5, "rng": "rewards" }
+            ]
+          },
+          {
+            "id": "Rip",
+            "next_page": "FINISHED",
+            "rng_consumption": 3,
+            "rng_actions": [
+              { "type": "create_card_reward", "pool": "colorless", "count": 3, "rng": "rewards" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Bugslayer",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Extermination(Exterminate追加)・Squash(Squash追加)ともに確定カード生成のため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Extermination",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Squash",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "ByrdonisNest",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤーが!HasEventPet()であること。Eat(最大HP+7)・Take(ByrdonisEgg確定追加)ともにランダム抽選なしのため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Eat",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Take",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "ColorfulPhilosophers",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはFool以外のアンロック済みプールが2つ以上。選択肢は他キャラのプールからイベント固有Rngで最大3つに絞られる。選択時はCommon/Uncommon/RareのCardReward(各3枚)を生成するためPlayerRng.Rewardsを計9消費。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "select_character_pools", "count": 3, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Necrobinder",
+            "next_page": "FINISHED",
+            "rng_consumption": 9,
+            "rng_actions": [
+              { "type": "create_card_reward_by_rarity", "rarities": ["Common", "Uncommon", "Rare"], "count_per_rarity": 3, "rng": "rewards" }
+            ]
+          },
+          {
+            "id": "Ironclad",
+            "next_page": "FINISHED",
+            "rng_consumption": 9,
+            "rng_actions": [
+              { "type": "create_card_reward_by_rarity", "rarities": ["Common", "Uncommon", "Rare"], "count_per_rarity": 3, "rng": "rewards" }
+            ]
+          },
+          {
+            "id": "Regent",
+            "next_page": "FINISHED",
+            "rng_consumption": 9,
+            "rng_actions": [
+              { "type": "create_card_reward_by_rarity", "rarities": ["Common", "Uncommon", "Rare"], "count_per_rarity": 3, "rng": "rewards" }
+            ]
+          },
+          {
+            "id": "Fool",
+            "next_page": "FINISHED",
+            "rng_consumption": 9,
+            "rng_actions": [
+              { "type": "create_card_reward_by_rarity", "rarities": ["Common", "Uncommon", "Rare"], "count_per_rarity": 3, "rng": "rewards" }
+            ]
+          },
+          {
+            "id": "Silent",
+            "next_page": "FINISHED",
+            "rng_consumption": 9,
+            "rng_actions": [
+              { "type": "create_card_reward_by_rarity", "rarities": ["Common", "Uncommon", "Rare"], "count_per_rarity": 3, "rng": "rewards" }
+            ]
+          },
+          {
+            "id": "Defect",
+            "next_page": "FINISHED",
+            "rng_consumption": 9,
+            "rng_actions": [
+              { "type": "create_card_reward_by_rarity", "rarities": ["Common", "Uncommon", "Rare"], "count_per_rarity": 3, "rng": "rewards" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "ColossalFlower",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤーのHPが19以上。各段階でのゴールド獲得、ダメージ、およびPollinousCore獲得はいずれも確定処理のため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "ExtractCurrentPrize",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "ReachDeeper",
+            "next_page": "DEEPER_STATE",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "CrystalSphere",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤー所持金100以上かつAct2以降。CalculateVarsでイベント固有Rngを用いてコストがランダム変動する。UncoverFutureおよびPaymentPlanはどちらもイベント固有Rngを使用するミニゲームを起動するため報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "gold_variance", "min": -10, "max": 10, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "UncoverFuture",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "generate_crystal_sphere_board", "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "PaymentPlan",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "generate_crystal_sphere_board", "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Darv",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。AncientEventModel継承。選択肢生成はすべてイベント固有Rngを使用するためイベント単体での報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "select_ancient_relic_options", "count": 3, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "Astrolabe", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "BlackStar", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "CallingBell", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "EmptyCage", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PandorasBox", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "RunicPyramid", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SneckoEye", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Ectoplasm", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Sozu", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PhilosophersStone", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "VelvetChoker", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "DustyTome", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "DenseVegetation",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。CalculateVarsでゴールドがイベント固有Rngでランダム決定される。TrudgeOn(ダメージ+ゴールド獲得)およびRestからFightへ至るルートはいずれも報酬系RNGを消費しないためrng_consumptionは0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "gold_variance", "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "TrudgeOn",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Rest",
+            "next_page": "FIGHT_STATE",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "FIGHT_STATE": {
+        "options": [
+          {
+            "id": "Fight",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "DeprecatedAncientEvent",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。廃止されたAncientイベントであり選択肢が存在しないため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": []
+      }
+    }
+  },
+  {
+    "event_id": "DeprecatedEvent",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。廃止された通常イベントであり選択肢が存在しないため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": []
+      }
+    }
+  },
+  {
+    "event_id": "DollRoom",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはCurrentActIndex == 1(Act 2限定)。ChooseRandom/TakeSomeTime/Examineはいずれもイベント固有Rngで人形候補を抽選・シャッフルし、確定レリック取得を行うため報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "ChooseRandom",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pick_random_doll", "pool": ["DaughterOfTheWind", "MrStruggles", "BingBong"], "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "TakeSomeTime",
+            "next_page": "TAKE_SOME_TIME",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "shuffle_doll_options", "count": 2, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "Examine",
+            "next_page": "EXAMINE",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "shuffle_doll_options", "count": 3, "rng": "event_rng" }
+            ]
+          }
+        ]
+      },
+      "TAKE_SOME_TIME": {
+        "options": [
+          { "id": "DaughterOfTheWind", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "MrStruggles", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "BingBong", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      },
+      "EXAMINE": {
+        "options": [
+          { "id": "DaughterOfTheWind", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "MrStruggles", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "BingBong", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "DoorsOfLightAndDark",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Light(1枚アップグレード)・Dark(1枚削除)ともにプレイヤー選択による確定処理のため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "Light", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Dark", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "DrowningBeacon",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。BottleOption(GlowwaterPotion獲得)・ClimbOption(最大HP減少+FresnelLens獲得)ともに固定アイテムの報酬・取得処理であるため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "BottleOption", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "ClimbOption", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "EndlessConveyor",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤー所持金120以上。GrabSomethingOffTheBeltで現在の料理を実行しループ継続。SUSPICIOUS_CONDIMENTとFRIED_EELのみPlayerRng.Rewardsを1消費。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "roll_dish", "count": 1, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "GrabSomethingOffTheBelt",
+            "next_page": "GRAB_SOMETHING_OFF_THE_BELT",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "execute_current_dish_and_roll_next", "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "ObserveChef",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "upgrade_random_card", "count": 1, "rng": "event_rng" }
+            ]
+          }
+        ]
+      },
+      "GRAB_SOMETHING_OFF_THE_BELT": {
+        "options": [
+          {
+            "id": "GrabSomethingOffTheBelt",
+            "next_page": "GRAB_SOMETHING_OFF_THE_BELT",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "execute_current_dish_and_roll_next", "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "Leave",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "SUSPICIOUS_CONDIMENT",
+            "next_page": "GRAB_SOMETHING_OFF_THE_BELT",
+            "rng_consumption": 1,
+            "rng_actions": [
+              { "type": "potion_reward", "count": 1, "rng": "rewards" },
+              { "type": "roll_dish", "count": 1, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "FRIED_EEL",
+            "next_page": "GRAB_SOMETHING_OFF_THE_BELT",
+            "rng_consumption": 1,
+            "rng_actions": [
+              { "type": "create_for_reward", "pool": "colorless", "count": 1, "rng": "rewards" },
+              { "type": "roll_dish", "count": 1, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "FakeMerchant",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Customレイアウトの特殊商人イベント。商品選出はイベント固有Rng（UnstableShuffle）のみを使用し、FoulPotion投げつけによる戦闘報酬も固定レリックのため報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "shuffle_and_take_fake_relics", "count": 6, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": []
+      }
+    }
+  },
+  {
+    "event_id": "FieldOfManSizedHoles",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤーのデッキにPerfectFit付与可能なカードが存在すること。Resist(2枚削除+Normality追加)・EnterYourHole(1枚にPerfectFit付与)ともに確定処理のため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "Resist", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "EnterYourHole", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "GraveOfTheForgotten",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Confront(Decay追加+1枚にSoulsPower付与)・Accept(ForgottenSoul確定獲得)ともにランダム抽選なしのため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "Confront", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Accept", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "HungryForMushrooms",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。BigMushroom(確定獲得)・FragrantMushroom(15ダメージ+確定獲得)ともに固定レリック入手のため報酬RNG消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "BigMushroom", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "FragrantMushroom", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "InfestedAutomaton",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Study(パワーカード1枚生成)およびTouchCore(0コストカード1枚生成)のいずれもCardFactory.CreateForRewardを使用するためPlayerRng.Rewardsを消費する。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Study",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              { "type": "create_for_reward", "filter": "Power", "count": 1, "rng": "rewards" }
+            ]
+          },
+          {
+            "id": "TouchCore",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              { "type": "create_for_reward", "filter": "0Cost", "count": 1, "rng": "rewards" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "JungleMazeAdventure",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。CalculateVarsでSoloGoldとJoinForcesGoldがイベント固有Rngでランダム変動。DontNeedHelp(ダメージ+高ゴールド獲得)およびSafetyInNumbers(中ゴールド獲得)はいずれも報酬系RNGを消費しないためrng_consumptionは0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "gold_variance_float", "target": "SoloGold", "min": -15.0, "max": 15.0, "rng": "event_rng" },
+      { "type": "gold_variance_float", "target": "JoinForcesGold", "min": -15.0, "max": 15.0, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "DontNeedHelp",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "shuffle_vfx", "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "SafetyInNumbers",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "LostWisp",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。CalculateVarsでGoldがイベント固有Rngでランダム変動。Claim(Decay追加+LostWisp獲得)およびSearch(ゴールド獲得)ともに報酬系RNGを消費しないためrng_consumptionは0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "gold_variance_int", "target": "Gold", "min": -15, "max": 16, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "Claim", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Search", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "LuminousChoir",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤー所持金149以上かつRelicGrabBagに残りあり。ReachIntoTheFlesh(2枚削除+SporeMind追加)は確定処理、OfferTribute(ゴールド支払い+RelicFactory.PullNextRelicFromFront)はイベント固有Rngのみを使用するため報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "gold_discount_int", "target": "Gold", "min": 0, "max": 50, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "ReachIntoTheFlesh", "next_page": "FINISHED", "rng_consumption": 0 },
+          {
+            "id": "OfferTribute",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 1, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "MorphicGrove",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤー所持金100以上かつ変化可能カード2枚以上。Group(全ゴールド喪失+2枚ランダム変化)はイベント固有Rngのみを使用、Loner(最大HP+5)は固定効果のため報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Group",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "transform_selected_cards", "count": 2, "rng": "event_rng" }
+            ]
+          },
+          { "id": "Loner", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "MuseumOfTorture",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはAct2限定。CalculateVarsの提示レリック抽選にイベント固有Rngを使用。TakeRelicはレリック獲得+PlayerRng.NonCombatGenerationでランダム呪い1枚追加、BreakOutは最大HP-10。いずれもPlayerRng.Rewardsは消費しないため0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "pick_random_relic", "pool": ["ObsidianVice", "Thumbscrew", "TormentousCollar"], "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "EnterMuseum", "next_page": "LOCKED", "rng_consumption": 0 }
+        ]
+      },
+      "LOCKED": {
+        "options": [
+          { "id": "ViewDisplay", "next_page": "DISPLAY", "rng_consumption": 0 }
+        ]
+      },
+      "DISPLAY": {
+        "options": [
+          {
+            "id": "TakeRelic",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "non_combat_curse_generation", "count": 1, "rng": "non_combat_generation" }
+            ]
+          },
+          { "id": "BreakOut", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Neow",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。AncientEventModel継承。選択肢の抽出（CurseOptionsから1つ、PositiveOptions+2択ペア枠から2つ）はすべてイベント固有Rngを使用するためイベント本体での報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "pick_neow_curse_option", "count": 1, "rng": "event_rng" },
+      { "type": "roll_neow_pair_options", "count": 3, "rng": "event_rng" },
+      { "type": "shuffle_and_take_neow_positive_options", "count": 2, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "ArcaneScroll", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "BoomingConch", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "FishingRod", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "GoldenPearl", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Kaleidoscope", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "LeadPaperweight", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "LostCoffer", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "MassiveScroll", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "NeowsTorment", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "NewLeaf", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PhialHolster", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PreciseScissors", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "ScrollBoxes", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "WingedBoots", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "LavaRock", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "NeowsTalisman", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "NutritiousOyster", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Pomander", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SmallCapsule", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "StoneHumidifier", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "CursedPearl", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "DowsingRod", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "HeftyTablet", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "LargeCapsule", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "LeafyPoultice", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "NeowsBones", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "NeowsSacrifice", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PrecariousShears", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SilkenTress", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SilverCrucible", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Nonupeipe",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。AncientEventModel継承。OptionPoolからの選択肢抽出・シャッフルにイベント固有Rngを使用するため、イベント本体での報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "shuffle_and_take_options", "count": 3, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "BlessedAntler", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "BrilliantScarf", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "DelicateFrond", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "DiamondDiadem", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "FurCoat", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Glitter", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "JewelryBox", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "LoomingFruit", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SignetRing", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "BeautifulBracelet", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Orobas",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。AncientEventModel継承。3つのプールからの選択肢選出やPrismaticGem/SeaGlass判定はすべてイベント固有Rngを使用するため、イベント本体での報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "pick_other_character", "count": 1, "rng": "event_rng" },
+      { "type": "roll_prismatic_or_seaglass", "odds": 0.3333333, "rng": "event_rng" },
+      { "type": "get_options_from_three_pools", "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "ElectricShrymp", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "GlassEye", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PrismaticGem", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SeaGlass", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "AlchemicalCoffer", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Driftwood", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "RadiantPearl", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SandCastle", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "TouchOfOrobas", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "ArchaicTooth", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Pael",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。AncientEventModel継承。3つのプールからの選択肢選出（GetOptionsFromThreePools）にイベント固有Rngを使用するため、イベント本体での報酬RNG消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "get_options_from_three_pools", "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "PaelsFlesh", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PaelsHorn", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PaelsTears", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PaelsWing", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PaelsClaw", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PaelsTooth", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PaelsGrowth", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PaelsEye", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PaelsBlood", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PaelsLegion", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "PotionCourier",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはAct2以降。GrabPotionsはFoulPotion3つ確定生成のため0、RansackはOwner.PlayerRng.Rewards.NextItem()でアンコモンポーションを1つ抽選するためPlayerRng.Rewardsを1消費。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "GrabPotions", "next_page": "FINISHED", "rng_consumption": 0 },
+          {
+            "id": "Ransack",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              { "type": "potion_reward_next_item", "rarity": "Uncommon", "count": 1, "rng": "rewards" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "PunchOff",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。TotalFloor >= 6で出現。CalculateVarsのゴールド決定にイベント固有Rngを使用。Nab選択時はRelicReward生成によりPlayerRng.Rewardsを1消費。TakeThemからのFightは戦闘突入。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "random_int", "target": "Gold", "min": 91, "max": 99, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Nab",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              { "type": "relic_reward", "count": 1, "rng": "rewards" }
+            ]
+          },
+          { "id": "TakeThem", "next_page": "FIGHT_STATE", "rng_consumption": 0 }
+        ]
+      },
+      "FIGHT_STATE": {
+        "options": [
+          {
+            "id": "Fight",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              { "type": "combat_encounter_with_extra_rewards", "rewards": ["Relic", "Potion"], "rng": "rewards" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "RanwidTheElder",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Act2以降かつポーション・100G・交換可能レリック所持で出現。対象選出およびRelicFactory.PullNextRelicFromFrontによるレリック抽選はすべてイベント固有Rngを使用するためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "pick_random_potion", "count": 1, "rng": "event_rng" },
+      { "type": "pick_random_tradable_relic", "count": 1, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "GivePotion",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 1, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "GiveGold",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 1, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "GiveRelic",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 2, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Reflections",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。TouchAMirrorはイベント固有Rngを使用して最大2枚ダウングレード後に最大4枚アップグレード。Shatterはデッキ全カード複製+BadLuck追加の確定処理。いずれもPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "TouchAMirror",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "downgrade_random_cards", "count": 2, "rng": "event_rng" },
+              { "type": "upgrade_random_cards", "count": 4, "rng": "event_rng" }
+            ]
+          },
+          { "id": "Shatter", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "RelicTrader",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはAct2以降かつ交換可能レリック5個以上。OwnedRelicsのシャッフルおよびNewRelicsのRelicFactory.PullNextRelicFromFrontによる3つ抽選はすべてイベント固有Rngを使用するためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "shuffle_and_take_owned_relics", "count": 3, "rng": "event_rng" },
+      { "type": "pull_new_relics_from_front", "count": 3, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "Top", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Middle", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Bottom", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Done", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "RoomFullOfCheese",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはCurrentActIndex < 2(Act1-2限定)。GorgeはCardFactory.CreateForReward(8枚・Common限定・均等確率)を使用するためPlayerRng.Rewardsを8消費。Searchは14ダメージ+ChosenCheese確定獲得のため0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Gorge",
+            "next_page": "FINISHED",
+            "rng_consumption": 8,
+            "rng_actions": [
+              {
+                "type": "create_for_reward",
+                "pool": "character",
+                "filter": "Common",
+                "odds": "uniform",
+                "count": 8,
+                "rng": "rewards"
+              }
+            ]
+          },
+          {
+            "id": "Search",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "RoundTeaParty",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤーのHPが12以上。EnjoyTeaはRoyalPoison獲得+HP全回復の確定処理。PickFight後のContinueFightは11ダメージ+RelicFactory.PullNextRelicFromFront(イベント固有Rng使用)でレリック取得のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "EnjoyTea",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "PickFight",
+            "next_page": "PICK_FIGHT",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "PICK_FIGHT": {
+        "options": [
+          {
+            "id": "ContinueFight",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 1, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "SapphireSeed",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Eat(HP9回復+手動1枚アップグレード)・Plant(手動1枚にSownエンチャント付与)ともに完全確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Eat",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Plant",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "SelfHelpBook",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。ReadTheBack(アタックにSharp付与)・ReadPassage(スキルにNimble付与)・ReadEntireBook(パワーにSwift付与)・SkipBookいずれもプレイヤー手動選択による確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "ReadTheBack",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "ReadPassage",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "ReadEntireBook",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "SkipBook",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "ShrineOfTheWarlord",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはActのAncientがTanx以外。TakeWeapon(MightyWeapon追加)・TakeShield(MightyShield追加)・TakeWings(Clumsy追加+MightyWings獲得)いずれも確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "TakeWeapon",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "TakeShield",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "TakeWings",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "SlipperyBridge",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはTotalFloor > 6かつ削除可能カード所持。初回およびHoldOn時の削除候補カード抽選(GetNewRandomCard)にイベント固有Rngを使用。Overcomeは提示カードの確定削除のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "pick_random_removable_card", "exclude_basic": true, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Overcome",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "HoldOn",
+            "next_page": "HOLD_ON_LOOP",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pick_random_removable_card", "exclude_skipped": true, "rng": "event_rng" }
+            ]
+          }
+        ]
+      },
+      "HOLD_ON_LOOP": {
+        "options": [
+          {
+            "id": "Overcome",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "HoldOn",
+            "next_page": "HOLD_ON_LOOP",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pick_random_removable_card", "exclude_skipped": true, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "SpiralingWhirlpool",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはSpiral付与可能カードの所持。ObserveTheSpiral(手動1枚にSpiralエンチャント付与)・Drink(最大HP33%回復)ともに完全確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "ObserveTheSpiral",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Drink",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "SpiritGrafter",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。LetItIn(HP25回復+Metamorphosis確定追加)・Rejection(手動1枚アップグレード+10ダメージ)ともに完全確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "LetItIn",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Rejection",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "StoneOfAllTime",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはAct2限定かつ全プレイヤーポーション所持。Liftでのポーション選出およびLift/Push両方でのRng.NextInt(100)空回りにイベント固有Rngを使用するためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "pick_random_potion", "count": 1, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Lift",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "dummy_rng_roll", "count": 1, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "Push",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "dummy_rng_roll", "count": 1, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "SunkenStatue",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。CalculateVarsのゴールド変動(-10〜+10)のみイベント固有Rngを使用。GrabSword(SwordOfStone確定獲得)・DiveIntoWater(ゴールド獲得+7ダメージ)ともにPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "gold_variance_int", "target": "Gold", "min": -10, "max": 11, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "GrabSword",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "DiveIntoWater",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "SunkenTreasury",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。CalculateVarsのSmallChestGold(-8〜+7)とLargeChestGold(-30〜+30)にイベント固有Rngを使用。FirstChest(ゴールド獲得)・SecondChest(大ゴールド獲得+Greed追加)ともにPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "gold_variance_int", "target": "SmallChestGold", "min": -8, "max": 8, "rng": "event_rng" },
+      { "type": "gold_variance_int", "target": "LargeChestGold", "min": -30, "max": 31, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "FirstChest",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "SecondChest",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Symbiote",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはCurrentActIndex > 0(Act2以降)。Approach(手動1枚にCorruptedエンチャント付与)は確定処理、KillWithFire(手動1枚をイベント固有Rngでランダム変化)もPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Approach",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "KillWithFire",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "transform_selected_cards", "count": 1, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "TabletOfTruth",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Smash(HP20回復)およびGiveUpは確定処理。Decipher(1〜4回目)は最大HP減少後にイベント固有Rngでランダム1枚アップグレード、5回目は全カード確定アップグレード。いずれもPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Decipher",
+            "next_page": "DECIPHER_STATE",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "upgrade_random_cards", "count": 1, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "Smash",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "DECIPHER_STATE": {
+        "options": [
+          {
+            "id": "Decipher",
+            "next_page": "DECIPHER_STATE",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "upgrade_random_cards", "count": 1, "rng": "event_rng", "note": "5回目(DecipherCount==4)は全カード確定アップグレードでFINISHEDへ遷移" }
+            ]
+          },
+          {
+            "id": "GiveUp",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Tanx",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。AncientEventModel継承。条件に応じたオプションプール構築およびUnstableShuffleによる3つ選択にイベント固有Rngを使用するためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "shuffle_and_take_ancient_options", "count": 3, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "Claws", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Crossbow", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "IronClub", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "MeatCleaver", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Sai", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SpikedGauntlets", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "TanxsWhistle", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "ThrowingAxe", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "WarHammer", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "TriBoomerang", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "TeaMaster",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはCurrentActIndex < 2(Act1-2限定)かつ全プレイヤー所持金150以上。BoneTea(50G消費+BoneTea獲得)・EmberTea(150G消費+EmberTea獲得)・TeaOfDiscourtesy(無料+TeaOfDiscourtesy獲得)いずれも確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "BoneTea",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "EmberTea",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "TeaOfDiscourtesy",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Tezcatara",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。AncientEventModel継承。基本ストライク所持時にPool1へNutritiousSoupを追加した上で、GetOptionsFromThreePoolsによりイベント固有Rngを使用して各プールから1つずつ計3つの選択肢を生成するためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "get_options_from_three_pools", "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "VeryHotCocoa", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "YummyCookie", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "NutritiousSoup", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "BiiigHug", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Storybook", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "ToastyMittens", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "GoldenCompass", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PumpkinCandle", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "ToyBox", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SealOfGold", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "TheArchitect",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。最終イベント/真エンディング用の戦闘イベント。対話進行とスコアに応じた演出・WinRunを呼び出すためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "load_architect_dialogue", "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "ContinueDialogue",
+            "next_page": "INITIAL",
+            "rng_consumption": 0
+          },
+          {
+            "id": "WinRun",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "TheFutureOfPotions",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤーポーション2個以上所持。初期化時に全所持ポーションの変換先カードタイプをイベント固有Rngで抽選。Trade選択時はポーションを破棄し、同レアリティ・指定タイプのアップグレード済みカード3枚提示のCardRewardを生成するためPlayerRng.Rewardsを3消費。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      {
+        "type": "roll_potion_card_types",
+        "scope": "all_owned_potions",
+        "rng": "event_rng"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "TradePotion0",
+            "next_page": "FINISHED",
+            "rng_consumption": 3,
+            "rng_actions": [
+              {
+                "type": "create_card_reward",
+                "pool": "character",
+                "count": 3,
+                "odds": "uniform",
+                "upgraded": true,
+                "rng": "rewards"
+              }
+            ]
+          },
+          {
+            "id": "TradePotion1",
+            "next_page": "FINISHED",
+            "rng_consumption": 3,
+            "rng_actions": [
+              {
+                "type": "create_card_reward",
+                "pool": "character",
+                "count": 3,
+                "odds": "uniform",
+                "upgraded": true,
+                "rng": "rewards"
+              }
+            ]
+          },
+          {
+            "id": "TradePotion2",
+            "next_page": "FINISHED",
+            "rng_consumption": 3,
+            "rng_actions": [
+              {
+                "type": "create_card_reward",
+                "pool": "character",
+                "count": 3,
+                "odds": "uniform",
+                "upgraded": true,
+                "rng": "rewards"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "TheLanternKey",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。ReturnTheKeyは100G確定獲得でPlayerRng.Rewards消費は0。KeepTheKeyからFightへ進むとMysteriousKnightEventEncounter戦闘に突入し、追加報酬として固定カードLanternKeyのSpecialCardRewardが付与される。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "ReturnTheKey",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "KeepTheKey",
+            "next_page": "KEEP_THE_KEY",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "KEEP_THE_KEY": {
+        "options": [
+          {
+            "id": "Fight",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              {
+                "type": "combat_encounter_with_extra_rewards",
+                "encounter": "MysteriousKnightEventEncounter",
+                "extra_rewards": ["SpecialCard:LanternKey"]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "TheLegendsWereTrue",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはAct1限定かつHP10以上。NabTheMapはSpoilsMap確定追加のためPlayerRng.Rewards消費は0。SlowlyFindAnExitは8ダメージを受けてPlayerRng.Rewards.NextItemによりポーションを抽選・獲得するためPlayerRng.Rewardsを1消費。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "NabTheMap",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "SlowlyFindAnExit",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              {
+                "type": "potion_reward_next_item",
+                "count": 1,
+                "rng": "rewards"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "ThermaeNonupeipe",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤー所持金176以上・HP75%以下・ActのAncientがNonupeipe以外。CalculateVarsでNonupeipeプール(LoomingFruit除く)からDrinkRelicをイベント固有Rngで1つ抽選。ThermalBaths(88G消費+BathTowel)・PrivateOasis(全G消費+BathRobes)・DrinkWaters(31ダメージ+Guilty3枚+DrinkRelic)いずれもPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      {
+        "type": "pick_random_nonupeipe_relic",
+        "exclude": ["LoomingFruit"],
+        "rng": "event_rng"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "ThermalBaths",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "PrivateOasis",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "DrinkWaters",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "ThisOrThat",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。CalculateVarsのゴールド決定(41〜68)およびOrnate選択時のRelicFactory.PullNextRelicFromFrontはイベント固有Rngを使用するためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "random_int", "target": "Gold", "min": 41, "max": 69, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Plain",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Ornate",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 1, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "TinkerTime",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。ChooseCardType(タイプ3種から2択)およびChooseRiderEffect(ライダー3種から2択)にイベント固有Rngを使用。最終的なMadScienceカードの生成・デッキ追加は確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "ChooseCardType",
+            "next_page": "CHOOSE_CARD_TYPE",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "take_random_card_types", "pool_size": 3, "count": 2, "rng": "event_rng" }
+            ]
+          }
+        ]
+      },
+      "CHOOSE_CARD_TYPE": {
+        "options": [
+          {
+            "id": "Attack",
+            "next_page": "CHOOSE_RIDER",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "take_random_riders", "card_type": "Attack", "pool_size": 3, "count": 2, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "Skill",
+            "next_page": "CHOOSE_RIDER",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "take_random_riders", "card_type": "Skill", "pool_size": 3, "count": 2, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "Power",
+            "next_page": "CHOOSE_RIDER",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "take_random_riders", "card_type": "Power", "pool_size": 3, "count": 2, "rng": "event_rng" }
+            ]
+          }
+        ]
+      },
+      "CHOOSE_RIDER": {
+        "options": [
+          {
+            "id": "RiderChosen",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "TrashHeap",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤーHP > 5。DiveIn(8ダメージ+専用プール5種からレリック1個)・Grab(100G+専用プール10種からカード1枚)ともにイベント固有Rngを使用するためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "DiveIn",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              {
+                "type": "pick_random_from_fixed_pool",
+                "pool": "TrashHeapRelics",
+                "pool_size": 5,
+                "count": 1,
+                "rng": "event_rng"
+              }
+            ]
+          },
+          {
+            "id": "Grab",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              {
+                "type": "pick_random_from_fixed_pool",
+                "pool": "TrashHeapCards",
+                "pool_size": 10,
+                "count": 1,
+                "rng": "event_rng"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Trial",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。Accept時にイベント固有Rng.NextInt(3)で3シナリオ(Merchant/Noble/Nondescript)に分岐。MerchantGuilty(イベントRngでレリック2個)・NondescriptInnocent(イベントRngで2枚変化)は固有Rng使用。NondescriptGuiltyのみ通常確率CardReward(3枚)を2回生成するためPlayerRng.Rewardsを6消費。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Accept",
+            "next_page": "TRIAL_CASE",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "branch_random_int", "min": 0, "max": 3, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "Reject",
+            "next_page": "REJECT",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "REJECT": {
+        "options": [
+          {
+            "id": "Accept",
+            "next_page": "TRIAL_CASE",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "branch_random_int", "min": 0, "max": 3, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "DoubleDown",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "MERCHANT": {
+        "options": [
+          {
+            "id": "MerchantGuilty",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 2, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "MerchantInnocent",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "NOBLE": {
+        "options": [
+          {
+            "id": "NobleGuilty",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "NobleInnocent",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "NONDESCRIPT": {
+        "options": [
+          {
+            "id": "NondescriptGuilty",
+            "next_page": "FINISHED",
+            "rng_consumption": 6,
+            "rng_actions": [
+              {
+                "type": "create_card_reward",
+                "pool": "character",
+                "sets": 2,
+                "count_per_set": 3,
+                "odds": "default_non_combat",
+                "rng": "rewards"
+              }
+            ]
+          },
+          {
+            "id": "NondescriptInnocent",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "transform_selected_cards", "count": 2, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "UnrestSite",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤーHP70%以下。Rest(全回復+PoorSleep追加)は確定処理。Kill(最大HP8減少+RelicFactory.PullNextRelicFromFront)はイベント固有Rngを使用するためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Rest",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Kill",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 1, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Vakuu",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。AncientEventModel継承。背景の決定にrunStateシードベースのRngを使用し、GetOptionsFromThreePoolsによりイベント固有Rngを使用して各プールから1つずつ計3つの選択肢を生成するためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "get_options_from_three_pools", "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          { "id": "BloodSoakedRose", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "WhisperingEarring", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "Fiddle", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "PreservedFog", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "SereTalon", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "DistinguishedCape", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "ChoicesParadox", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "MusicBox", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "LordsParasol", "next_page": "FINISHED", "rng_consumption": 0 },
+          { "id": "JeweledMask", "next_page": "FINISHED", "rng_consumption": 0 }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "WarHistorianRepy",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedがfalseの特殊イベント。LanternKeyを消費してケージ(HistoryCourse獲得+レピィ解放)またはチェスト(ポーション2個+レリック2個のReward獲得)を解除。ソロプレイかつ鍵が複数ある場合は両方の報酬を連続獲得可能。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "InitialUnlockCage",
+            "next_page": "FINISHED_OR_SECOND_CHEST",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "obtain_fixed_relic", "relic": "HistoryCourse" }
+            ]
+          },
+          {
+            "id": "InitialUnlockChest",
+            "next_page": "FINISHED_OR_SECOND_CAGE",
+            "rng_consumption": 2,
+            "rng_actions": [
+              { "type": "potion_reward", "count": 2, "rng": "rewards" },
+              { "type": "relic_reward", "count": 2, "rng": "rewards" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "WaterfallOfObviousSecrets",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。BeNice(DingyDagger確定追加)は消費0。BeatUp(イベント固有Rngでレリック1個+Guilty2枚)もRewards消費0。Negotiate(70G消費)のみCardFactory.CreateForRewardでレアカード1枚を生成するためPlayerRng.Rewardsを1消費。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "EnterWaterfall",
+            "next_page": "ENTER",
+            "rng_consumption": 0
+          }
+        ]
+      },
+      "ENTER": {
+        "options": [
+          {
+            "id": "BeNice",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "BeatUp",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front", "count": 1, "rng": "event_rng" }
+            ]
+          },
+          {
+            "id": "Negotiate",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              {
+                "type": "create_card_for_reward",
+                "pool": "character",
+                "rarity": "Rare",
+                "count": 1,
+                "odds": "uniform",
+                "rng": "rewards"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "WaterloggedScriptorium",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤー所持金55以上。BloodyInk(最大HP+6)・TentacleQuill(55G消費+手動1枚にSteady付与)・PricklySponge(120G消費+手動2枚にSteady付与)いずれも確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "BloodyInk",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "TentacleQuill",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "PricklySponge",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "WelcomeToWongos",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはAct2限定かつ全プレイヤー所持金100以上。初期化時にショップ枠レアレリックをキュー先頭から抽出。BuyBargainBin(100G+コモンレリックキュー取得)・BuyFeaturedItem(200G+目玉レアレリック)・BuyMysteryBox(300G+WongosMysteryTicket)はキュー/確定取得。Leaveのみイベント固有Rngでアップグレード済みカード1枚をダウングレード。いずれもPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "pull_relic_from_front_queue", "rarity": "Rare", "filter": "IsAllowedInShops", "count": 1 }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "BuyBargainBin",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "pull_relic_from_front_queue", "rarity": "Common", "filter": "IsAllowedInShops", "count": 1 }
+            ]
+          },
+          {
+            "id": "BuyFeaturedItem",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "BuyMysteryBox",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Leave",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              { "type": "downgrade_random_cards", "count": 1, "rng": "event_rng" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "Wellspring",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。BottleはOwner.PlayerRng.Rewards.NextItemによりポーションを1つ抽選・提示するためPlayerRng.Rewardsを1消費。Bathe(手動1枚削除+Guilty1枚追加)は確定処理のため消費0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Bottle",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              {
+                "type": "potion_reward_next_item",
+                "count": 1,
+                "rng": "rewards"
+              }
+            ]
+          },
+          {
+            "id": "Bathe",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "WhisperingHollow",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤー所持金44以上。CalculateVarsで支払額(26〜44G)をイベント固有Rngで決定。GoldはPotionRewardを2個生成するためPlayerRng.Rewardsを2消費。Hug(手動1枚ランダム変化+9ダメージ)はイベント固有Rng使用のためRewards消費は0。"
+      }
+    ],
+    "rng_source": "event_rng",
+    "init_rng_actions": [
+      { "type": "random_int_offset", "target": "Gold", "base": 35, "min": -9, "max": 10, "rng": "event_rng" }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Gold",
+            "next_page": "FINISHED",
+            "rng_consumption": 2,
+            "rng_actions": [
+              {
+                "type": "potion_reward",
+                "count": 2,
+                "rng": "rewards"
+              }
+            ]
+          },
+          {
+            "id": "Hug",
+            "next_page": "FINISHED",
+            "rng_consumption": 0,
+            "rng_actions": [
+              {
+                "type": "transform_selected_cards",
+                "count": 1,
+                "rng": "event_rng"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "WoodCarvings",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤーデッキに削除可能な基本カードが1枚以上存在すること。Bird(基本カード1枚をPeckに変化)・Snake(カード1枚にSlitherエンチャント付与)・Torus(基本カード1枚をToricToughnessに変化)いずれも手動選択による確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "Bird",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Snake",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Torus",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "WuppyInTrouble",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedはペット未所持かつHP > 5%。HelpImmediately(Injury追加+Wuppy(MaxHP60))・BeCautious(5%ダメージ+Wuppy(MaxHP30))は確定処理のため消費0。IgnoreはOwner.PlayerRng.Rewards.NextItemによりポーションを1つ抽選・提示するためPlayerRng.Rewardsを1消費。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "HelpImmediately",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "BeCautious",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "Ignore",
+            "next_page": "FINISHED",
+            "rng_consumption": 1,
+            "rng_actions": [
+              {
+                "type": "potion_reward_next_item",
+                "count": 1,
+                "rng": "rewards"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "event_id": "ZenWeaver",
+    "confidence": "verified_from_code",
+    "history": [
+      {
+        "date": "2026-12-06",
+        "note": "コード解析により確定。IsAllowedは全プレイヤー所持金125以上。BreathingTechniques(25G消費+Enlightenment1枚追加)・EmotionalAwareness(125G消費+手動1枚削除)・ArachnidAcupuncture(250G消費+手動2枚削除)いずれも確定処理のためPlayerRng.Rewards消費は0。"
+      }
+    ],
+    "pages": {
+      "INITIAL": {
+        "options": [
+          {
+            "id": "BreathingTechniques",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "EmotionalAwareness",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          },
+          {
+            "id": "ArachnidAcupuncture",
+            "next_page": "FINISHED",
+            "rng_consumption": 0
+          }
+        ]
+      }
+    }
+  }
+]

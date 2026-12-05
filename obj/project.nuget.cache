@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "25avD//8rHk=",
+  "success": true,
+  "projectFilePath": "C:\\dev\\github.com\\shiori\\RewardPredictorMod\\RewardPredictorMod.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\shior\\.nuget\\packages\\lib.harmony\\2.3.3\\lib.harmony.2.3.3.nupkg.sha512",
+    "C:\\Users\\shior\\.nuget\\packages\\system.text.encodings.web\\8.0.0\\system.text.encodings.web.8.0.0.nupkg.sha512",
+    "C:\\Users\\shior\\.nuget\\packages\\system.text.json\\8.0.1\\system.text.json.8.0.1.nupkg.sha512"
+  ],
+  "logs": []
+}

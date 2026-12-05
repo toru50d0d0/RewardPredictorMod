@@ -1,0 +1,14 @@
+C:\dev\github.com\shiori\RewardPredictorMod\bin\Release\net9.0\RewardPredictorMod.deps.json
+C:\dev\github.com\shiori\RewardPredictorMod\bin\Release\net9.0\RewardPredictorMod.dll
+C:\dev\github.com\shiori\RewardPredictorMod\bin\Release\net9.0\RewardPredictorMod.pdb
+C:\dev\github.com\shiori\RewardPredictorMod\bin\Release\net9.0\0Harmony.dll
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPredictorMod.csproj.AssemblyReference.cache
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPredictorMod.GeneratedMSBuildEditorConfig.editorconfig
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPredictorMod.AssemblyInfoInputs.cache
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPredictorMod.AssemblyInfo.cs
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPredictorMod.csproj.CoreCompileInputs.cache
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPr.9E90E2F3.Up2Date
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPredictorMod.dll
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\refint\RewardPredictorMod.dll
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPredictorMod.pdb
+C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\ref\RewardPredictorMod.dll

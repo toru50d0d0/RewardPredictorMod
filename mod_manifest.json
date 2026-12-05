@@ -1,0 +1,10 @@
+{
+  "id": "RewardPredictorMod",
+  "name": "Reward Predictor Mod",
+  "author": "shiori",
+  "version": "0.1.0",
+  "description": "Predicts next card rewards",
+  "has_dll": true,
+  "has_pck": false,
+  "affects_gameplay": false
+}
