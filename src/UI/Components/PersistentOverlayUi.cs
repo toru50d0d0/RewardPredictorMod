@@ -17,11 +17,21 @@ public static class PersistentOverlayUi
 
     private static bool _isDragging;
     private static Vector2 _dragOffset;
+    private static bool _hotkeyWasDown;
+    private static bool _isInitialized;
 
     public static void EnsureAttached(SceneTree? tree)
     {
         if (tree?.Root == null) return;
 
+        // 初期化がまだの場合はSceneTreeのProcessFrameにイベントをフックする（Who-Carried方式）
+        if (!_isInitialized)
+        {
+            _isInitialized = true;
+            tree.ProcessFrame += OnProcessFrame;
+        }
+
+        // 既にインスタンスが有効でツリー上に存在する場合は何もしない
         if (_canvasLayer != null && GodotObject.IsInstanceValid(_canvasLayer))
         {
             return;
@@ -38,7 +48,8 @@ public static class PersistentOverlayUi
         _buttonBar = new HBoxContainer
         {
             Name = "RewardPredictorButtonBar",
-            Position = initialPos
+            Position = initialPos,
+            Visible = ConfigManager.Current.ShowButtonBar
         };
         _buttonBar.AddThemeConstantOverride("separation", 6);
 
@@ -64,19 +75,12 @@ public static class PersistentOverlayUi
             Name = "ToggleModalButton",
             Text = "📊 詳細/マップ",
             CustomMinimumSize = new Vector2(115, 32),
-            TooltipText = "マッププレビューと連続予測・設定ウィンドウを開閉"
+            TooltipText = "マッププレビューと連続予測・設定ウィンドウを開閉 (F11)"
         };
         _toggleModalButton.AddThemeFontSizeOverride("font_size", 15);
         _toggleModalButton.Pressed += () =>
         {
-            if (_modalWindow != null && GodotObject.IsInstanceValid(_modalWindow))
-            {
-                _modalWindow.Visible = !_modalWindow.Visible;
-                if (_modalWindow.Visible)
-                {
-                    RefreshAllViews();
-                }
-            }
+            ToggleModalWindow();
         };
 
         AttachDragHandler(_toggleCompactButton);
@@ -124,9 +128,44 @@ public static class PersistentOverlayUi
         UpdateCompactPanelPosition();
     }
 
+    // Who-CarriedのRecapUi.OnFrameに相当するSceneTreeフレーム監視ハンドラー
+    private static void OnProcessFrame()
+    {
+        bool isDown = HotkeyBinding.IsDown();
+        if (isDown && !_hotkeyWasDown)
+        {
+            ModLogger.Info("[GlobalShortcut] F11 hotkey triggered via SceneTree ProcessFrame subscription.");
+            ToggleModalWindow();
+        }
+        _hotkeyWasDown = isDown;
+    }
+
     /// <summary>
-    /// ゲーム側のメニューやポーズ画面が開いたときに呼び出し、Mod側のUIをすべて閉じる
+    /// 詳細/マップウィンドウの表示/非表示をトグルする
     /// </summary>
+    public static void ToggleModalWindow()
+    {
+        if (_modalWindow != null && GodotObject.IsInstanceValid(_modalWindow))
+        {
+            _modalWindow.Visible = !_modalWindow.Visible;
+            if (_modalWindow.Visible)
+            {
+                RefreshAllViews();
+            }
+        }
+    }
+
+    /// <summary>
+    /// 設定から常駐ボタンの表示・非表示を即時切り替える
+    /// </summary>
+    public static void UpdateButtonBarVisibility(bool visible)
+    {
+        if (_buttonBar != null && GodotObject.IsInstanceValid(_buttonBar))
+        {
+            _buttonBar.Visible = visible;
+        }
+    }
+
     public static void CloseAll()
     {
         if (DetailedModalWindow.IsOpen())

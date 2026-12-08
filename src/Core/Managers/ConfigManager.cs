@@ -13,6 +13,7 @@ public class UiConfig
     public float ButtonY { get; set; } = 68f;
     public bool AutoPopupEnabled { get; set; } = true;
     public bool UiLocked { get; set; } = false;
+    public bool ShowButtonBar { get; set; } = true; // 常駐ボタンを表示するかどうか
     public float ModalScale { get; set; } = 1.0f;
     public float ModalOpacity { get; set; } = 0.96f;
 }
@@ -47,6 +48,7 @@ public static class ConfigManager
         Vector2? buttonPos = null,
         bool? autoPopup = null,
         bool? uiLocked = null,
+        bool? showButtonBar = null,
         float? modalScale = null,
         float? modalOpacity = null)
     {
@@ -64,6 +66,10 @@ public static class ConfigManager
             if (uiLocked.HasValue)
             {
                 Current.UiLocked = uiLocked.Value;
+            }
+            if (showButtonBar.HasValue)
+            {
+                Current.ShowButtonBar = showButtonBar.Value;
             }
             if (modalScale.HasValue)
             {

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using MegaCrit.Sts2.Core.Models;
+using RewardPredictorMod.Core.Events; // ★ 追加：EventConfigDataなどの名前空間をインポート
 
 namespace RewardPredictorMod;
 

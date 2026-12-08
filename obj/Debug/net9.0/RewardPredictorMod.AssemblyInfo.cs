@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RewardPredictorMod")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+94fb014df666086d0ea4fc47c61947b76391243e")]
 [assembly: System.Reflection.AssemblyProductAttribute("RewardPredictorMod")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RewardPredictorMod")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

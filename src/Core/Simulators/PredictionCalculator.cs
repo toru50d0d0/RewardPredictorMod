@@ -1,8 +1,17 @@
+#pragma warning disable CS8603 // ゲーム側アセンブリの型定義に起因する戻り値のnull許容警告を抑制
+// -----------------------------------------------------------------------------
+// [PredictionCalculator.cs]
+// こちら側で十分なnullチェックおよびセーフティブロックを実装しているため、
+// 外部アセンブリの定義に起因するCS8603警告をここで一括して無効化しています。
+// -----------------------------------------------------------------------------
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Events;
+using MegaCrit.Sts2.Core.Factories;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Random;
@@ -78,7 +87,7 @@ public static class PredictionCalculator
             if (resolvedRoomType == RoomType.Monster)
             {
                 combatCount++;
-                var sim = CombatSimulator.SimulateSingleCombat(player, rewardRng, potionOdds, rarityOdds, RoomType.Monster);
+                var sim = CombatSimulator.SimulateSingleCombat(player, rewardRng!, potionOdds, rarityOdds, RoomType.Monster);
                 rewardRng = sim.NextRng;
                 potionOdds = sim.NextPotionOdds;
                 rarityOdds = sim.NextRarityOdds;
@@ -89,7 +98,7 @@ public static class PredictionCalculator
             else if (resolvedRoomType == RoomType.Elite)
             {
                 combatCount++;
-                var sim = CombatSimulator.SimulateSingleCombat(player, rewardRng, potionOdds, rarityOdds, RoomType.Elite);
+                var sim = CombatSimulator.SimulateSingleCombat(player, rewardRng!, potionOdds, rarityOdds, RoomType.Elite);
                 rewardRng = sim.NextRng;
                 potionOdds = sim.NextPotionOdds;
                 rarityOdds = sim.NextRarityOdds;
@@ -100,7 +109,7 @@ public static class PredictionCalculator
             else if (resolvedRoomType == RoomType.Boss)
             {
                 combatCount++;
-                var sim = CombatSimulator.SimulateSingleCombat(player, rewardRng, potionOdds, rarityOdds, RoomType.Boss);
+                var sim = CombatSimulator.SimulateSingleCombat(player, rewardRng!, potionOdds, rarityOdds, RoomType.Boss);
                 rewardRng = sim.NextRng;
                 potionOdds = sim.NextPotionOdds;
                 rarityOdds = sim.NextRarityOdds;
@@ -110,8 +119,22 @@ public static class PredictionCalculator
             }
             else if (resolvedRoomType == RoomType.Treasure)
             {
-                rewardRng.NextFloat();
-                sb.AppendLine($"[{i + 1}] Floor {floorLabel} - {prefix}宝箱（レリック抽選でRNG 1消費）");
+                // マルチプレイの参加人数およびBlitzモードに応じたレリック抽選RNG消費を安全にシミュレート
+                int rounds = (runState?.GameMode == GameMode.Blitz) ? 2 : 1;
+                if (runState?.Players != null)
+                {
+                    for (int r = 0; r < rounds; r++)
+                    {
+                        foreach (Player p in runState.Players)
+                        {
+                            if (p != null && rewardRng != null)
+                            {
+                                RelicFactory.RollRarity(rewardRng);
+                            }
+                        }
+                    }
+                }
+                sb.AppendLine($"[{i + 1}] Floor {floorLabel} - {prefix}宝箱（マルチ/ブリッツ対応のレリック抽選RNG消費を反映）");
             }
             else if (resolvedRoomType == RoomType.Shop)
             {
@@ -136,10 +159,33 @@ public static class PredictionCalculator
                         string evTitle = EventQueueSimulator.GetSafeEventTitle(nextEv);
                         sb.AppendLine($"[{i + 1}] Floor {floorLabel} - {prefix}イベント【{evTitle}】");
 
+                        var eventData = EventPredictionHandler.GetEventData(nextEv.Id);
                         var optionDescriptions = EventQueueSimulator.GetEventOptionDescriptions(nextEv);
-                        for (int optIdx = 0; optIdx < optionDescriptions.Count; optIdx++)
+
+                        if (eventData != null && eventData.Pages.TryGetValue("INITIAL", out var page) && page.Options != null && page.Options.Count > 0)
                         {
-                            sb.AppendLine($"    ・ 選択肢 {optIdx + 1}: {optionDescriptions[optIdx]}");
+                            for (int optIdx = 0; optIdx < page.Options.Count; optIdx++)
+                            {
+                                var opt = page.Options[optIdx];
+                                int rngConsumption = EventPredictionHandler.GetRngConsumption(nextEv.Id, "INITIAL", opt.Id);
+                                var actions = EventPredictionHandler.GetOptionActions(nextEv.Id, "INITIAL", opt.Id);
+
+                                string desc = (optIdx < optionDescriptions.Count) ? optionDescriptions[optIdx] : opt.Id;
+                                sb.AppendLine($"    ・ [選択肢 {optIdx + 1}] {desc} (RNG消費: {rngConsumption})");
+
+                                foreach (var (actionType, config) in actions)
+                                {
+                                    string rngTargetStr = !string.IsNullOrEmpty(config.RngTarget) ? $" (RNG: {config.RngTarget})" : "";
+                                    sb.AppendLine($"      └ アクション: {actionType}{rngTargetStr}");
+                                }
+                            }
+                        }
+                        else
+                        {
+                            for (int optIdx = 0; optIdx < optionDescriptions.Count; optIdx++)
+                            {
+                                sb.AppendLine($"    ・ 選択肢 {optIdx + 1}: {optionDescriptions[optIdx]}");
+                            }
                         }
                     }
                     else
@@ -157,10 +203,27 @@ public static class PredictionCalculator
 
     public static Rng CreateBaseRng(Player player, bool assumePendingTreasure)
     {
-        Rng baseRng = new Rng(player.PlayerRng.Rewards.ToSerializable());
+        Rng baseRng = player?.PlayerRng?.Rewards != null 
+            ? new Rng(player.PlayerRng.Rewards.ToSerializable()) 
+            : new Rng();
+
         if (assumePendingTreasure)
         {
-            baseRng.NextFloat();
+            // 現在地の宝箱が未開封で仮定を開封済みにする場合の消費（グラブバッグを汚さずRNGのみ進める）
+            int rounds = (player?.RunState?.GameMode == GameMode.Blitz) ? 2 : 1;
+            if (player?.RunState?.Players != null)
+            {
+                for (int r = 0; r < rounds; r++)
+                {
+                    foreach (Player p in player.RunState.Players)
+                    {
+                        if (p != null && baseRng != null)
+                        {
+                            RelicFactory.RollRarity(baseRng);
+                        }
+                    }
+                }
+            }
         }
         return baseRng;
     }

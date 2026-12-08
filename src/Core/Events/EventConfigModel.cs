@@ -51,7 +51,7 @@ public class EventPageConfig
 public class EventOptionConfig
 {
     [JsonPropertyName("id")]
-    public string Id { get: set; } = string.Empty;
+    public string Id { get; set; } = string.Empty; // 修正: get: set; から get; set; へ
 
     [JsonPropertyName("next_page")]
     public string NextPage { get; set; } = string.Empty;

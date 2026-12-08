@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using Godot;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Events;
@@ -17,6 +18,25 @@ using MegaCrit.Sts2.Core.Unlocks;
 
 namespace RewardPredictorMod;
 
+public static class UiHookHelper
+{
+    public static bool IsAttachedCalled { get; set; } = false;
+
+    public static void TryEnsureAttachedSafe(SceneTree? tree)
+    {
+        if (tree == null) return;
+        try
+        {
+            PersistentOverlayUi.EnsureAttached(tree);
+            IsAttachedCalled = true;
+        }
+        catch (Exception ex)
+        {
+            ModLogger.Error($"[GameHooks] EnsureAttached 実行時エラー: {ex}");
+        }
+    }
+}
+
 [HarmonyPatch(typeof(NMainMenu), nameof(NMainMenu._Ready))]
 public static class MainMenuReadyPatch
 {
@@ -24,9 +44,9 @@ public static class MainMenuReadyPatch
     {
         if (__instance != null)
         {
-            PersistentOverlayUi.EnsureAttached(__instance.GetTree());
+            UiHookHelper.TryEnsureAttachedSafe(__instance.GetTree());
             PredictionManager.ResetState();
-            EventPredictionHandler.Initialize(); // ★ ここに追加！
+            EventPredictionHandler.Initialize();
         }
     }
 }
@@ -49,7 +69,6 @@ public static class PlayerFromSerializablePatch
 
         try
         {
-            // FullMapPreview等の分析用クローン生成時など、ローカルコンテキストが存在しない環境での例外をガード
             Player? localPlayer = LocalContext.GetMe(__result.RunState);
             if (localPlayer != null && localPlayer.NetId == __result.NetId)
             {
@@ -150,7 +169,10 @@ public static class RewardsScreenPatch
         Player? localPlayer = LocalContext.GetMe(set.Player.RunState);
         if (localPlayer == null || localPlayer.NetId != set.Player.NetId) return;
 
-        PersistentOverlayUi.EnsureAttached(__result.GetTree());
+        if (!UiHookHelper.IsAttachedCalled)
+        {
+            UiHookHelper.TryEnsureAttachedSafe(__result.GetTree());
+        }
         PredictionManager.UpdatePrediction(set.Player, "報酬画面表示");
         PersistentOverlayUi.SetCompactPanelVisible(true);
     }
@@ -163,7 +185,10 @@ public static class CardRewardScreenShowPatch
     {
         if (__result == null) return;
 
-        PersistentOverlayUi.EnsureAttached(__result.GetTree());
+        if (!UiHookHelper.IsAttachedCalled)
+        {
+            UiHookHelper.TryEnsureAttachedSafe(__result.GetTree());
+        }
         PredictionManager.RefreshWithLastPlayer("カード選択画面表示");
         PersistentOverlayUi.SetCompactPanelVisible(true);
     }

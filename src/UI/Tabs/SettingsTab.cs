@@ -6,6 +6,7 @@ public static class SettingsTab
 {
     private static CheckBox? _autoPopupCheckBox;
     private static CheckBox? _uiLockedCheckBox;
+    private static CheckBox? _showButtonBarCheckBox;
     private static HSlider? _scaleSlider;
     private static HSlider? _opacitySlider;
     private static Label? _scaleValLabel;
@@ -60,7 +61,21 @@ public static class SettingsTab
         };
         settingsVBox.AddChild(_uiLockedCheckBox);
 
-        // 3. 拡大縮小（スケール）設定
+        // 3. 常駐ボタン表示/非表示設定
+        _showButtonBarCheckBox = new CheckBox
+        {
+            Text = " 画面左下に報酬予測・詳細/マップの常駐ボタンを表示する"
+        };
+        _showButtonBarCheckBox.AddThemeFontSizeOverride("font_size", 15);
+        _showButtonBarCheckBox.ButtonPressed = ConfigManager.Current.ShowButtonBar;
+        _showButtonBarCheckBox.Toggled += (bool toggled) =>
+        {
+            ConfigManager.Save(showButtonBar: toggled);
+            PersistentOverlayUi.UpdateButtonBarVisibility(toggled);
+        };
+        settingsVBox.AddChild(_showButtonBarCheckBox);
+
+        // 4. 拡大縮小（スケール）設定
         var scaleHBox = new HBoxContainer();
         scaleHBox.AddThemeConstantOverride("separation", 10);
         var scaleLabel = new Label { Text = "詳細GUI 拡大縮小 (Scale):" };
@@ -90,7 +105,7 @@ public static class SettingsTab
         scaleHBox.AddChild(_scaleValLabel);
         settingsVBox.AddChild(scaleHBox);
 
-        // 4. 透明度設定
+        // 5. 透明度設定
         var opacityHBox = new HBoxContainer();
         opacityHBox.AddThemeConstantOverride("separation", 10);
         var opacityLabel = new Label { Text = "詳細GUI 背景透明度 (Opacity):" };
