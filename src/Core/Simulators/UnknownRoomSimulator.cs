@@ -70,7 +70,32 @@ public class UnknownRoomSimulator
         return new UnknownRoomSimulator(runState, clonedRng, baseDict, nonEventDict, visitedUnknowns);
     }
 
+    public UnknownRoomSimulator Clone()
+    {
+        return new UnknownRoomSimulator(
+            _runState,
+            new Rng(_rng.ToSerializable()),
+            _baseOdds.ToDictionary(k => k.Key, v => v.Value),
+            _nonEventOdds.ToDictionary(k => k.Key, v => v.Value),
+            _simulatedUnknownCount
+        );
+    }
+
     public RoomType RollNext(MapPoint point, bool prevWasShop)
+    {
+        bool nextAllShop = point != null && point.Children.Count > 0 && point.Children.All(p => p.PointType == MapPointType.Shop);
+        return RollNextInternal(prevWasShop || nextAllShop);
+    }
+
+    /// <summary>
+    /// マップノード非依存で次の？マスの部屋種別（イベント／戦闘／ショップ／宝箱）を連続シミュレーションする。
+    /// </summary>
+    public RoomType RollNextGeneric(bool prevWasShop = false)
+    {
+        return RollNextInternal(prevWasShop);
+    }
+
+    private RoomType RollNextInternal(bool disallowShop)
     {
         if (_runState.UnlockState.NumberOfRuns == 0)
         {
@@ -84,7 +109,7 @@ public class UnknownRoomSimulator
         }
 
         var blacklist = new HashSet<RoomType>();
-        if (prevWasShop || (point.Children.Count > 0 && point.Children.All(p => p.PointType == MapPointType.Shop)))
+        if (disallowShop)
         {
             blacklist.Add(RoomType.Shop);
         }

@@ -1,13 +1,20 @@
 using System;
+using System.Reflection;
 using Godot;
-using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Runs;
 
 namespace RewardPredictorMod;
 
 public static class TimeEditTab
 {
-    private static LineEdit? _startTimeInput;
-    private static LineEdit? _runTimeInput;
+    private static readonly BindingFlags PrivateInstanceFlags = BindingFlags.Instance | BindingFlags.NonPublic;
+    private static readonly FieldInfo? StartTimeField = typeof(RunManager).GetField("_startTime", PrivateInstanceFlags);
+    private static readonly FieldInfo? PrevSessionRunTimeField = typeof(RunManager).GetField("_prevSessionRunTime", PrivateInstanceFlags);
+    private static readonly FieldInfo? ActiveRunTimeField = typeof(RunManager).GetField("_activeRunTime", PrivateInstanceFlags);
+    private static readonly FieldInfo? StartOfCurrentActiveRunTimeField = typeof(RunManager).GetField("_startOfCurrentActiveRunTime", PrivateInstanceFlags);
+
+    private static StartTimeEditorControl? _startTimeEditor;
+    private static DurationEditorControl? _durationEditor;
     private static Label? _statusLabel;
 
     public static VBoxContainer CreateContent()
@@ -33,28 +40,38 @@ public static class TimeEditTab
         title.AddThemeColorOverride("font_color", new Color(0.95f, 0.82f, 0.40f));
         vbox.AddChild(title);
 
-        var desc = new Label { Text = "現在のランの開始時刻（StartTime）や経過時間（RunTime秒数）を書き換えます。\n※ゲーム内でランが開始（ロード）されている状態で操作してください。" };
+        var desc = new Label { Text = "現在進行中のランの開始日時（yyyy/mm/dd の 何時何分 午前/午後）や経過時間を書き換えます。\n※ゲーム内でランが開始（ロード）されている状態で操作してください。" };
         desc.AddThemeFontSizeOverride("font_size", 14);
         vbox.AddChild(desc);
 
-        // 1. 開始時刻入力
+        // 1. 開始日時入力
         var startHBox = new HBoxContainer();
-        startHBox.AddThemeConstantOverride("separation", 10);
-        var startLabel = new Label { Text = "StartTime (開始時刻):" };
-        startLabel.CustomMinimumSize = new Vector2(200, 0);
-        _startTimeInput = new LineEdit { CustomMinimumSize = new Vector2(250, 30) };
+        startHBox.AddThemeConstantOverride("separation", 12);
+        var startLabel = new Label
+        {
+            Text = "開始日時:",
+            CustomMinimumSize = new Vector2(140, 0),
+            SizeFlagsVertical = Control.SizeFlags.ShrinkBegin
+        };
+        startLabel.AddThemeFontSizeOverride("font_size", 15);
+        _startTimeEditor = new StartTimeEditorControl();
         startHBox.AddChild(startLabel);
-        startHBox.AddChild(_startTimeInput);
+        startHBox.AddChild(_startTimeEditor.Root);
         vbox.AddChild(startHBox);
 
         // 2. 経過時間入力
         var runHBox = new HBoxContainer();
-        runHBox.AddThemeConstantOverride("separation", 10);
-        var runLabel = new Label { Text = "RunTime (経過秒数):" };
-        runLabel.CustomMinimumSize = new Vector2(200, 0);
-        _runTimeInput = new LineEdit { CustomMinimumSize = new Vector2(250, 30) };
+        runHBox.AddThemeConstantOverride("separation", 12);
+        var runLabel = new Label
+        {
+            Text = "経過時間:",
+            CustomMinimumSize = new Vector2(140, 0),
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter
+        };
+        runLabel.AddThemeFontSizeOverride("font_size", 15);
+        _durationEditor = new DurationEditorControl();
         runHBox.AddChild(runLabel);
-        runHBox.AddChild(_runTimeInput);
+        runHBox.AddChild(_durationEditor.Root);
         vbox.AddChild(runHBox);
 
         // ボタン群
@@ -62,16 +79,19 @@ public static class TimeEditTab
         btnHBox.AddThemeConstantOverride("separation", 10);
 
         var loadButton = new Button { Text = "現在の値を読み込む", CustomMinimumSize = new Vector2(160, 35) };
+        loadButton.AddThemeFontSizeOverride("font_size", 14);
         loadButton.Pressed += Refresh;
 
         var applyButton = new Button { Text = "変更を適用する", CustomMinimumSize = new Vector2(160, 35) };
+        applyButton.AddThemeFontSizeOverride("font_size", 14);
         applyButton.Pressed += ApplyChanges;
 
         btnHBox.AddChild(loadButton);
         btnHBox.AddChild(applyButton);
         vbox.AddChild(btnHBox);
 
-        _statusLabel = new Label { Text = "" };
+        _statusLabel = new Label { Text = string.Empty };
+        _statusLabel.AddThemeFontSizeOverride("font_size", 14);
         _statusLabel.AddThemeColorOverride("font_color", new Color(0.4f, 0.9f, 0.4f));
         vbox.AddChild(_statusLabel);
 
@@ -83,91 +103,96 @@ public static class TimeEditTab
 
     public static void Refresh()
     {
-        Player? player = PredictionManager.LastPlayer;
-        if (player?.RunState == null)
+        RunManager? runManager = RunManager.Instance;
+        if (runManager == null || !runManager.IsInProgress)
         {
-            if (_statusLabel != null) _statusLabel.Text = "エラー: アクティブなランが見つかりません。";
+            SetStatus("エラー: アクティブなランが見つかりません。", isError: true);
             return;
         }
 
         try
         {
-            var runState = player.RunState;
-            long startTime = GetRunStateLongField(runState, "StartTime");
-            long runTime = GetRunStateLongField(runState, "RunTime");
+            if (StartTimeField == null)
+            {
+                throw new MissingFieldException(nameof(RunManager), "_startTime");
+            }
 
-            if (_startTimeInput != null) _startTimeInput.Text = startTime.ToString();
-            if (_runTimeInput != null) _runTimeInput.Text = runTime.ToString();
-            if (_statusLabel != null) _statusLabel.Text = "現在のランから値を読み込みました。";
+            long startTime = (long)(StartTimeField.GetValue(runManager) ?? 0L);
+            long runTime = runManager.RunTime;
+
+            _startTimeEditor?.SetFromUnixSeconds(startTime);
+            _durationEditor?.SetFromSeconds(runTime);
+
+            SetStatus($"現在のランから値を読み込みました。(開始: {DateTimeInputHelper.FormatJapaneseDisplay(startTime)} / 経過: {DateTimeInputHelper.FormatDuration(runTime)})");
         }
         catch (Exception ex)
         {
-            if (_statusLabel != null) _statusLabel.Text = $"読み込み失敗: {ex.Message}";
+            ModLogger.Error($"[TimeEditTab] 読み込み失敗: {ex}");
+            SetStatus($"読み込み失敗: {ex.Message}", isError: true);
         }
     }
 
     public static void ApplyChanges()
     {
-        Player? player = PredictionManager.LastPlayer;
-        if (player?.RunState == null)
+        RunManager? runManager = RunManager.Instance;
+        if (runManager == null || !runManager.IsInProgress)
         {
-            if (_statusLabel != null) _statusLabel.Text = "エラー: アクティブなランが見つかりません。";
+            SetStatus("エラー: アクティブなランが見つかりません。", isError: true);
             return;
         }
+
+        if (_startTimeEditor == null || _durationEditor == null) return;
 
         try
         {
-            if (long.TryParse(_startTimeInput?.Text, out long newStart) &&
-                long.TryParse(_runTimeInput?.Text, out long newRun))
+            if (!_startTimeEditor.TryGetUnixSeconds(out long newStart, out string parseError))
             {
-                var runState = player.RunState;
-                SetRunStateLongField(runState, "StartTime", newStart);
-                SetRunStateLongField(runState, "RunTime", newRun);
+                SetStatus(parseError, isError: true);
+                return;
+            }
 
-                if (_statusLabel != null) _statusLabel.Text = "時間を正常に書き換えました！";
-            }
-            else
+            long newRun = _durationEditor.GetTotalSecondsLong();
+            if (newRun < 0)
             {
-                if (_statusLabel != null) _statusLabel.Text = "エラー: 数値を正しく入力してください。";
+                SetStatus("エラー: 経過時間は0以上を指定してください。", isError: true);
+                return;
             }
+
+            if (StartTimeField == null ||
+                PrevSessionRunTimeField == null ||
+                ActiveRunTimeField == null ||
+                StartOfCurrentActiveRunTimeField == null)
+            {
+                throw new MissingFieldException(nameof(RunManager), "RunManager の時間管理フィールドが見つかりません。");
+            }
+
+            long nowUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            StartTimeField.SetValue(runManager, newStart);
+            PrevSessionRunTimeField.SetValue(runManager, newRun);
+            ActiveRunTimeField.SetValue(runManager, 0L);
+            StartOfCurrentActiveRunTimeField.SetValue(runManager, nowUnix);
+
+            if (runManager.WinTime > 0)
+            {
+                runManager.WinTime = newRun;
+            }
+
+            ModLogger.Info($"[TimeEditTab] ラン時間を書き換えました: StartTime={newStart}, RunTime={newRun}");
+            SetStatus($"時間を正常に書き換えました！(開始: {DateTimeInputHelper.FormatJapaneseDisplay(newStart)} / 経過: {DateTimeInputHelper.FormatDuration(newRun)})");
         }
         catch (Exception ex)
         {
-            if (_statusLabel != null) _statusLabel.Text = $"書き換え失敗: {ex.Message}";
+            ModLogger.Error($"[TimeEditTab] 書き換え失敗: {ex}");
+            SetStatus($"書き換え失敗: {ex.Message}", isError: true);
         }
     }
 
-    private static long GetRunStateLongField(object runState, string fieldName)
+    private static void SetStatus(string message, bool isError = false)
     {
-        var type = runState.GetType();
-        var prop = type.GetProperty(fieldName);
-        if (prop != null && prop.CanRead)
-        {
-            return (long)(prop.GetValue(runState) ?? 0L);
-        }
-        var field = type.GetField(fieldName);
-        if (field != null)
-        {
-            return (long)(field.GetValue(runState) ?? 0L);
-        }
-        return 0L;
-    }
-
-    private static void SetRunStateLongField(object runState, string fieldName, long value)
-    {
-        var type = runState.GetType();
-        var prop = type.GetProperty(fieldName);
-        if (prop != null && prop.CanWrite)
-        {
-            prop.SetValue(runState, value);
-            return;
-        }
-        var field = type.GetField(fieldName);
-        if (field != null)
-        {
-            field.SetValue(runState, value);
-            return;
-        }
-        throw new Exception($"Field or Property '{fieldName}' not found on RunState.");
+        if (_statusLabel == null || !GodotObject.IsInstanceValid(_statusLabel)) return;
+        _statusLabel.Text = message;
+        _statusLabel.AddThemeColorOverride("font_color", isError
+            ? new Color(0.95f, 0.4f, 0.4f)
+            : new Color(0.4f, 0.9f, 0.4f));
     }
 }

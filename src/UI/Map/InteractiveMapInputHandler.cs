@@ -10,7 +10,8 @@ public static class InteractiveMapInputHandler
 {
     public static void HandleGuiInput(InputEvent @event, InteractiveMapState state, Action onRouteChanged)
     {
-        if (state.RunState?.Map == null) return;
+        if (state.RunState == null || state.ActMap == null) return;
+        if (state.IsPastAct) return;
 
         if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Right)
         {
@@ -32,9 +33,9 @@ public static class InteractiveMapInputHandler
 
     private static void TrySelectNodeAt(Vector2 mousePos, bool isInitialClick, InteractiveMapState state, Action onRouteChanged)
     {
-        if (state.RunState?.Map == null) return;
+        if (state.RunState == null || state.ActMap == null) return;
 
-        MapPoint? hitPoint = FindNearestNode(mousePos, 15f * 1.8f, state);
+        MapPoint? hitPoint = FindNearestNode(mousePos, 28f, state);
         if (hitPoint == null) return;
 
         int existingIdx = state.SelectedRoute.FindIndex(p => p.coord.Equals(hitPoint.coord));
@@ -43,24 +44,25 @@ public static class InteractiveMapInputHandler
             if (isInitialClick)
             {
                 state.SelectedRoute.RemoveRange(existingIdx + 1, state.SelectedRoute.Count - (existingIdx + 1));
-                PredictionManager.SetPlannedRoute(state.SelectedRoute);
+                PredictionManager.SetPlannedRouteForAct(state.TargetActIndex, state.SelectedRoute);
                 onRouteChanged();
             }
             return;
         }
 
-        MapPoint? currentLoc = state.RunState.CurrentMapPoint;
-        MapPoint? lastPoint = state.SelectedRoute.LastOrDefault() ?? currentLoc ?? state.RunState.Map.StartingMapPoint;
+        MapPoint? currentLoc = state.IsCurrentAct ? state.RunState.CurrentMapPoint : null;
+        MapPoint? origin = currentLoc ?? state.ActMap.StartingMapPoint;
+        MapPoint? lastPoint = state.SelectedRoute.LastOrDefault() ?? origin;
 
         if (lastPoint == null)
         {
             state.SelectedRoute.Add(hitPoint);
-            PredictionManager.SetPlannedRoute(state.SelectedRoute);
+            PredictionManager.SetPlannedRouteForAct(state.TargetActIndex, state.SelectedRoute);
             onRouteChanged();
             return;
         }
 
-        if (currentLoc != null && currentLoc.coord.Equals(lastPoint.coord) && !lastPoint.Children.Any(c => c.coord.Equals(hitPoint.coord)))
+        if (origin != null && origin.coord.Equals(lastPoint.coord) && !lastPoint.Children.Any(c => c.coord.Equals(hitPoint.coord)))
         {
             var autoPath = lastPoint.BFS_FindPath(hitPoint).ToList();
             if (autoPath.Count > 1)
@@ -72,7 +74,7 @@ public static class InteractiveMapInputHandler
                         state.SelectedRoute.Add(step);
                     }
                 }
-                PredictionManager.SetPlannedRoute(state.SelectedRoute);
+                PredictionManager.SetPlannedRouteForAct(state.TargetActIndex, state.SelectedRoute);
                 onRouteChanged();
                 return;
             }
@@ -81,7 +83,7 @@ public static class InteractiveMapInputHandler
         if (lastPoint.Children.Any(c => c.coord.Equals(hitPoint.coord)))
         {
             state.SelectedRoute.Add(hitPoint);
-            PredictionManager.SetPlannedRoute(state.SelectedRoute);
+            PredictionManager.SetPlannedRouteForAct(state.TargetActIndex, state.SelectedRoute);
             onRouteChanged();
             return;
         }
@@ -96,13 +98,13 @@ public static class InteractiveMapInputHandler
                     state.SelectedRoute.Add(step);
                 }
             }
-            PredictionManager.SetPlannedRoute(state.SelectedRoute);
+            PredictionManager.SetPlannedRouteForAct(state.TargetActIndex, state.SelectedRoute);
             onRouteChanged();
         }
         else if (isInitialClick)
         {
             state.SelectedRoute.Clear();
-            var fromStart = (state.RunState.CurrentMapPoint ?? state.RunState.Map.StartingMapPoint)?.BFS_FindPath(hitPoint).ToList();
+            var fromStart = origin?.BFS_FindPath(hitPoint).ToList();
             if (fromStart != null && fromStart.Count > 1)
             {
                 state.SelectedRoute.AddRange(fromStart.Skip(1));
@@ -111,7 +113,7 @@ public static class InteractiveMapInputHandler
             {
                 state.SelectedRoute.Add(hitPoint);
             }
-            PredictionManager.SetPlannedRoute(state.SelectedRoute);
+            PredictionManager.SetPlannedRouteForAct(state.TargetActIndex, state.SelectedRoute);
             onRouteChanged();
         }
     }

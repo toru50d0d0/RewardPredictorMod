@@ -13,3 +13,4 @@ C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\refint\RewardPred
 C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPredictorMod.pdb
 C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\ref\RewardPredictorMod.dll
 C:\dev\github.com\shiori\RewardPredictorMod\obj\Release\net9.0\RewardPredictorMod.sourcelink.json
+C:\dev\github.com\shiori\RewardPredictorMod\bin\Release\net9.0\events_config.json

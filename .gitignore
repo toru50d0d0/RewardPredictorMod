@@ -1,0 +1,5 @@
+# ゲーム本体DLL・逆コンパイル済みソース・内部参照メモ置き場（Git管理外）
+game_refs/
+
+# 参考用他Mod置き場（Git管理外）
+reference_mods/

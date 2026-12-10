@@ -2,16 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using MegaCrit.Sts2.Core.Models;
-using RewardPredictorMod.Core.Events; // ★ 追加：EventConfigDataなどの名前空間をインポート
+using RewardPredictorMod.Core.Events;
 
 namespace RewardPredictorMod;
 
 public static class EventPredictionHandler
 {
     private static readonly Dictionary<string, EventConfigData> _eventDatabase = new(StringComparer.OrdinalIgnoreCase);
-    private static bool _isInitialized = false;
+    private static bool _isInitialized;
 
     public static void Initialize(string? jsonFilePath = null)
     {
@@ -20,10 +21,16 @@ public static class EventPredictionHandler
 
         try
         {
-            if (!string.IsNullOrEmpty(jsonFilePath) && File.Exists(jsonFilePath))
+            string? resolvedPath = ResolveConfigPath(jsonFilePath);
+            if (!string.IsNullOrEmpty(resolvedPath) && File.Exists(resolvedPath))
             {
-                string json = File.ReadAllText(jsonFilePath);
+                string json = File.ReadAllText(resolvedPath);
                 LoadFromJson(json);
+                ModLogger.Info($"[EventPredictionHandler] Loaded {_eventDatabase.Count} event configs from {resolvedPath}");
+            }
+            else
+            {
+                ModLogger.Warn("[EventPredictionHandler] events_config.json が見つかりませんでした。");
             }
         }
         catch (Exception ex)
@@ -32,35 +39,75 @@ public static class EventPredictionHandler
         }
     }
 
+    private static string? ResolveConfigPath(string? explicitPath)
+    {
+        if (!string.IsNullOrWhiteSpace(explicitPath) && File.Exists(explicitPath))
+        {
+            return explicitPath;
+        }
+
+        string? asmDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        if (!string.IsNullOrEmpty(asmDir))
+        {
+            string besideDll = Path.Combine(asmDir, "events_config.json");
+            if (File.Exists(besideDll)) return besideDll;
+
+            DirectoryInfo? dir = new DirectoryInfo(asmDir);
+            for (int depth = 0; depth < 4 && dir != null; depth++, dir = dir.Parent)
+            {
+                string candidate = Path.Combine(dir.FullName, "events_config.json");
+                if (File.Exists(candidate)) return candidate;
+            }
+        }
+
+        string cwdCandidate = Path.Combine(Environment.CurrentDirectory, "events_config.json");
+        return File.Exists(cwdCandidate) ? cwdCandidate : null;
+    }
+
     public static void LoadFromJson(string json)
     {
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
-        // ルートが { "events": [...] } の場合と、直接 [...] の配列の場合の両方に対応
         if (json.TrimStart().StartsWith("["))
         {
             var list = JsonSerializer.Deserialize<List<EventConfigData>>(json, options);
-            if (list != null)
-            {
-                foreach (var item in list)
-                {
-                    if (!string.IsNullOrEmpty(item.EventId))
-                        _eventDatabase[item.EventId] = item;
-                }
-            }
+            RegisterEvents(list);
         }
         else
         {
             var db = JsonSerializer.Deserialize<EventDatabase>(json, options);
-            if (db?.Events != null)
+            if (db != null)
             {
-                foreach (var item in db.Events)
-                {
-                    if (!string.IsNullOrEmpty(item.EventId))
-                        _eventDatabase[item.EventId] = item;
-                }
+                RegisterEvents(db.Events);
+                RegisterEvents(db.NormalEvents);
+                RegisterEvents(db.AncientEvents);
             }
         }
+    }
+
+    private static void RegisterEvents(IEnumerable<EventConfigData>? items)
+    {
+        if (items == null) return;
+        foreach (var item in items)
+        {
+            if (string.IsNullOrWhiteSpace(item.EventId)) continue;
+            _eventDatabase[NormalizeKey(item.EventId)] = item;
+        }
+    }
+
+    public static string NormalizeKey(string rawKey)
+    {
+        if (string.IsNullOrWhiteSpace(rawKey)) return string.Empty;
+        Span<char> buf = stackalloc char[rawKey.Length];
+        int len = 0;
+        foreach (char c in rawKey)
+        {
+            if (char.IsLetterOrDigit(c))
+            {
+                buf[len++] = char.ToLowerInvariant(c);
+            }
+        }
+        return new string(buf[..len]);
     }
 
     public static EventConfigData? GetEventData(ModelId eventId)
@@ -70,47 +117,67 @@ public static class EventPredictionHandler
 
     public static EventConfigData? GetEventData(string eventIdEntry)
     {
-        _eventDatabase.TryGetValue(eventIdEntry, out var data);
+        if (!_isInitialized)
+        {
+            Initialize();
+        }
+        _eventDatabase.TryGetValue(NormalizeKey(eventIdEntry), out var data);
         return data;
     }
 
-    /// <summary>
-    /// 特定のイベントの選択肢を選んだときに消費される PlayerRng.Rewards の回数を取得する
-    /// </summary>
+    public static EventOptionConfig? FindOptionConfig(EventConfigData? data, string pageId, string optionKeyOrId, int fallbackIndex = -1)
+    {
+        if (data == null || !data.Pages.TryGetValue(pageId, out var page) || page.Options == null || page.Options.Count == 0)
+        {
+            return null;
+        }
+
+        string normTarget = NormalizeKey(optionKeyOrId);
+        if (!string.IsNullOrEmpty(normTarget))
+        {
+            // TextKey は "EVENT_ID.pages.INITIAL.options.OPTION_NAME" の形式の場合があるため末尾セグメントでも照合
+            string lastSeg = optionKeyOrId.Contains('.')
+                ? optionKeyOrId[(optionKeyOrId.LastIndexOf('.') + 1)..]
+                : optionKeyOrId;
+            string normLast = NormalizeKey(lastSeg);
+
+            var exact = page.Options.Find(o =>
+            {
+                string normOpt = NormalizeKey(o.Id);
+                return normOpt == normTarget || normOpt == normLast;
+            });
+            if (exact != null) return exact;
+        }
+
+        if (fallbackIndex >= 0 && fallbackIndex < page.Options.Count)
+        {
+            return page.Options[fallbackIndex];
+        }
+
+        return null;
+    }
+
     public static int GetRngConsumption(ModelId eventId, string pageId, string optionId)
     {
         var data = GetEventData(eventId);
-        if (data != null && data.Pages.TryGetValue(pageId, out var page))
-        {
-            var opt = page.Options.Find(o => o.Id.Equals(optionId, StringComparison.OrdinalIgnoreCase));
-            if (opt != null) return opt.RngConsumption;
-        }
-        return 0;
+        var opt = FindOptionConfig(data, pageId, optionId);
+        return opt?.RngConsumption ?? 0;
     }
 
-    /// <summary>
-    /// 特定のイベントの選択肢に含まれるアクション一覧（パース済みEnum付き）を取得する
-    /// </summary>
     public static IReadOnlyList<(EventActionType ActionType, EventActionConfig Config)> GetOptionActions(
-        ModelId eventId, string pageId, string optionId)
+        ModelId eventId, string pageId, string optionId, int fallbackIndex = -1)
     {
         var data = GetEventData(eventId);
-        if (data != null && data.Pages.TryGetValue(pageId, out var page))
+        var opt = FindOptionConfig(data, pageId, optionId, fallbackIndex);
+        if (opt?.RngActions != null)
         {
-            var opt = page.Options.Find(o => o.Id.Equals(optionId, StringComparison.OrdinalIgnoreCase));
-            if (opt?.RngActions != null)
-            {
-                return opt.RngActions
-                    .Select(a => (EventActionParser.Parse(a.Type), a))
-                    .ToList();
-            }
+            return opt.RngActions
+                .Select(a => (EventActionParser.Parse(a.Type), a))
+                .ToList();
         }
         return Array.Empty<(EventActionType, EventActionConfig)>();
     }
 
-    /// <summary>
-    /// イベント開始時（CalculateVars / GenerateInitialOptions）に実行されるアクション一覧を取得する
-    /// </summary>
     public static IReadOnlyList<(EventActionType ActionType, EventActionConfig Config)> GetInitActions(ModelId eventId)
     {
         var data = GetEventData(eventId);

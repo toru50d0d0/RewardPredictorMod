@@ -3,11 +3,17 @@ using System.Text.Json.Serialization;
 
 namespace RewardPredictorMod.Core.Events;
 
-// JSONのルート構造（events配列を持つ場合）
+// JSONのルート構造（normal_events / ancient_events / events 配列に対応）
 public class EventDatabase
 {
     [JsonPropertyName("events")]
-    public List<EventConfigData> Events { get; set; } = new();
+    public List<EventConfigData>? Events { get; set; }
+
+    [JsonPropertyName("normal_events")]
+    public List<EventConfigData>? NormalEvents { get; set; }
+
+    [JsonPropertyName("ancient_events")]
+    public List<EventConfigData>? AncientEvents { get; set; }
 }
 
 public class EventConfigData
@@ -18,14 +24,15 @@ public class EventConfigData
     [JsonPropertyName("confidence")]
     public string Confidence { get; set; } = "estimated";
 
+    [JsonPropertyName("is_allowed_condition")]
+    public string? IsAllowedCondition { get; set; }
+
     [JsonPropertyName("history")]
     public List<EventHistoryEntry> History { get; set; } = new();
 
-    // 追加：イベント固有のRNGソース
     [JsonPropertyName("rng_source")]
     public string? RngSource { get; set; }
 
-    // 追加：初期化時のRNGアクション
     [JsonPropertyName("init_rng_actions")]
     public List<EventActionConfig>? InitRngActions { get; set; }
 
@@ -51,7 +58,7 @@ public class EventPageConfig
 public class EventOptionConfig
 {
     [JsonPropertyName("id")]
-    public string Id { get; set; } = string.Empty; // 修正: get: set; から get; set; へ
+    public string Id { get; set; } = string.Empty;
 
     [JsonPropertyName("next_page")]
     public string NextPage { get; set; } = string.Empty;
@@ -59,7 +66,6 @@ public class EventOptionConfig
     [JsonPropertyName("rng_consumption")]
     public int RngConsumption { get; set; }
 
-    // 追加：選択肢ごとの詳細なRNGアクション
     [JsonPropertyName("rng_actions")]
     public List<EventActionConfig>? RngActions { get; set; }
 }
@@ -71,4 +77,19 @@ public class EventActionConfig
 
     [JsonPropertyName("rng")]
     public string? RngTarget { get; set; }
+
+    [JsonPropertyName("pool")]
+    public object? Pool { get; set; }
+
+    [JsonPropertyName("count")]
+    public int? Count { get; set; }
+
+    [JsonPropertyName("rarities")]
+    public List<string>? Rarities { get; set; }
+
+    [JsonPropertyName("count_per_rarity")]
+    public int? CountPerRarity { get; set; }
+
+    [JsonPropertyName("condition")]
+    public string? Condition { get; set; }
 }

@@ -8,6 +8,12 @@ namespace RewardPredictorMod;
 [HarmonyPatch]
 public static class RngConsumptionPatch
 {
+    /// <summary>
+    /// 予測シミュレーション実行中の再入・無限再帰を防止するガードカウンタ。
+    /// 0 より大きい間は Rng.Next* の Postfix による自動再計算を抑止する。
+    /// </summary>
+    public static int SuppressDepth { get; set; }
+
     // _counter++ を行う8つのコアメソッドを対象にする
     static IEnumerable<MethodBase> TargetMethods()
     {
@@ -25,6 +31,8 @@ public static class RngConsumptionPatch
     [HarmonyPostfix]
     public static void Postfix(Rng __instance, MethodBase __originalMethod)
     {
+        if (SuppressDepth > 0) return;
+
         // PredictionManager 側にインスタンスとメソッド名を渡して判定・処理を任せる
         PredictionManager.CheckAndHandleRewardsRngConsumption(__instance, __originalMethod.Name);
     }

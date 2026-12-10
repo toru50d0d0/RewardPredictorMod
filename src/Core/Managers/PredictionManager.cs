@@ -6,6 +6,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Map;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Random;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
@@ -16,20 +17,42 @@ public static class PredictionManager
 {
     public static string CompactPredictionText => PredictionState.CompactPredictionText;
     public static string DetailedFutureText => PredictionState.DetailedFutureText;
+    public static string ActQueueOverviewText => PredictionState.ActQueueOverviewText;
+    public static ActQueueDisplayData? CurrentQueueDisplay => PredictionState.CurrentQueueDisplay;
+    public static IReadOnlyList<PlannedEventChoiceGroup> CurrentPlannedEventChoices => PredictionState.CurrentPlannedEventChoices;
+    public static IReadOnlyList<DetailedCenterBlock> CurrentCenterBlocks => PredictionState.CurrentCenterBlocks;
     public static List<PredictionSnapshot> Snapshots => PredictionState.Snapshots;
 
-    public static Player? LastPlayer => PredictionState.LastPlayer;
+    /// <summary>
+    /// 進行中のランが存在する場合は常に RunManager から最新のローカルプレイヤーを解決し、
+    /// マップ・状態の欠落を防ぐ。
+    /// </summary>
+    public static Player? LastPlayer
+    {
+        get
+        {
+            if (RunManager.Instance != null && RunManager.Instance.IsInProgress)
+            {
+                RunState? liveState = RunManager.Instance.DebugOnlyGetState();
+                if (liveState != null)
+                {
+                    Player? me = LocalContext.GetMe(liveState);
+                    if (me != null) return me;
+                }
+            }
+            return PredictionState.LastPlayer;
+        }
+    }
+
+    public static int SelectedActIndex => PredictionState.SelectedActIndex;
     public static IReadOnlyList<MapPoint> PlannedRoute => PredictionState.PlannedRoute;
+    public static IReadOnlyList<MapPoint> GetPlannedRouteForAct(int actIndex) => PredictionState.GetPlannedRouteMutable(actIndex);
     public static IReadOnlyList<string> NeowOptionNames => PredictionState.NeowOptionNames;
     public static int SelectedNeowIndex => PredictionState.SelectedNeowIndex;
     public static bool IsNeowActive => PredictionState.IsNeowActive;
 
-    // 現在の報酬用RNGカウンター（RngConsumptionPatch連携用）
     public static int CurrentRewardsCounter { get; private set; }
 
-    /// <summary>
-    /// RngConsumptionPatch から呼ばれ、消費されたRngがローカルプレイヤーのRewardsか判定する
-    /// </summary>
     public static void CheckAndHandleRewardsRngConsumption(Rng rngInstance, string methodName)
     {
         Player? localPlayer = LastPlayer;
@@ -41,7 +64,6 @@ public static class PredictionManager
             CurrentRewardsCounter = state.counter;
             ModLogger.Info($"[RewardPredictor] Rewards RNG consumed via {methodName} -> Counter: {state.counter}");
 
-            // 最新の状態に基づいて予測をリフレッシュ
             RefreshWithLastPlayer($"RNG消費 ({methodName})");
         }
     }
@@ -53,19 +75,68 @@ public static class PredictionManager
         ModLogger.Info("[Prediction] 予測状態と履歴をリセットしました。");
     }
 
-    public static void UpdateNeowPrediction(Player? player, IReadOnlyList<string> neowOptionNames)
+    public static void SelectActTab(int actIndex)
+    {
+        Player? player = LastPlayer;
+        int maxCount = ActForecastService.GetActCount(player?.RunState);
+        int clamped = maxCount > 0 ? Math.Clamp(actIndex, 0, maxCount - 1) : Math.Max(0, actIndex);
+        PredictionState.SetSelectedActIndex(clamped);
+
+        if (player != null)
+        {
+            RebuildPredictionText($"Act {clamped + 1} 表示切替");
+            PersistentOverlayUi.RefreshAllViews();
+        }
+    }
+
+    public static bool IsAncientSelectionAvailable(int actIndex)
+    {
+        return PredictionState.IsAncientPendingForAct(LastPlayer?.RunState, actIndex);
+    }
+
+    public static int GetSelectedAncientIndex(int actIndex)
+    {
+        return PredictionState.GetSelectedAncientIndex(actIndex);
+    }
+
+    public static IReadOnlyList<SimulatedEventOptionInfo> GetAncientOptionsForAct(int actIndex)
+    {
+        Player? player = LastPlayer;
+        if (player?.RunState == null) return Array.Empty<SimulatedEventOptionInfo>();
+
+        ActForecastInfo? forecast = ActForecastService.BuildForecast(player, actIndex);
+        return forecast?.AncientPreview?.Options ?? Array.Empty<SimulatedEventOptionInfo>();
+    }
+
+    public static void SelectAncientOption(int actIndex, int optionIndex)
+    {
+        PredictionState.SetSelectedAncientIndex(actIndex, optionIndex);
+        RebuildPredictionText($"Act {actIndex + 1} エンシェント選択切替");
+        PersistentOverlayUi.RefreshAllViews();
+    }
+
+    public static void SelectPlannedEventOption(int actIndex, int row, int col, string optionKey)
+    {
+        PredictionState.SetAssumedEventOption(actIndex, row, col, optionKey);
+        RebuildPredictionText($"イベント選択肢仮定切替");
+        PersistentOverlayUi.RefreshAllViews();
+    }
+
+    public static void UpdateAncientPrediction(Player? player, AncientEventModel ancient, IReadOnlyList<string> optionNames)
     {
         if (player == null) return;
+        int actIndex = player.RunState?.CurrentActIndex ?? 0;
         PredictionState.SetLastPlayer(player, false);
-        PredictionState.SetNeowState(new List<string>(neowOptionNames), true);
+        PredictionState.SetAncientRoomState(actIndex, new List<string>(optionNames), true);
 
-        PredictionCalculator.PrunePassedNodes(player.RunState, PredictionState.GetPlannedRouteMutable());
-        RebuildPredictionText("ネオー入場");
+        PredictionCalculator.PrunePassedNodes(player.RunState, PredictionState.GetPlannedRouteMutable(actIndex));
+        string ancientName = EventQueueSimulator.GetSafeEventTitle(ancient);
+        RebuildPredictionText($"{ancientName}入場");
 
         int floor = player.RunState?.TotalFloor ?? 0;
         var snapshot = new PredictionSnapshot(
             floor,
-            "ネオー入場",
+            $"{ancientName}入場",
             PredictionState.CompactPredictionText,
             PredictionState.DetailedFutureText
         );
@@ -79,19 +150,10 @@ public static class PredictionManager
         PersistentOverlayUi.RefreshAllViews();
     }
 
-    public static void SelectNeowOption(int index)
+    public static void CompleteAncientSelection(int actIndex)
     {
-        if (NeowOptionNames.Count == 0) return;
-        int clamped = Mathf.Clamp(index, 0, NeowOptionNames.Count - 1);
-        PredictionState.SetSelectedNeowIndex(clamped);
-        RebuildPredictionText(PlannedRoute.Count > 0 ? "マップルート選択" : "ネオー入場");
-        PersistentOverlayUi.RefreshAllViews();
-    }
-
-    public static void CompleteNeowSelection()
-    {
-        PredictionState.DeactivateNeow();
-        RebuildPredictionText("ネオー獲得後");
+        PredictionState.MarkAncientCompleted(actIndex);
+        RebuildPredictionText("エンシェント獲得後");
         PersistentOverlayUi.RefreshAllViews();
     }
 
@@ -102,54 +164,47 @@ public static class PredictionManager
 
         try
         {
-            if (IsNeowActive && NeowOptionNames.Count > 0)
+            RngConsumptionPatch.SuppressDepth++;
+            int actCount = ActForecastService.GetActCount(player.RunState);
+            int targetAct = actCount > 0
+                ? Math.Clamp(PredictionState.SelectedActIndex, 0, actCount - 1)
+                : 0;
+            PredictionState.SetSelectedActIndex(targetAct);
+
+            int currentAct = player.RunState?.CurrentActIndex ?? 0;
+            bool isCurrentAncientActive = PredictionState.IsAncientPendingForAct(player.RunState, currentAct);
+
+            if (isCurrentAncientActive && NeowOptionNames.Count > 0)
             {
-                string selectedRelicName = (NeowOptionNames.Count > SelectedNeowIndex)
-                    ? NeowOptionNames[SelectedNeowIndex]
-                    : "通常";
-
+                int selectedCurrentIdx = PredictionState.GetSelectedAncientIndex(currentAct);
+                var ancientOptions = GetAncientOptionsForAct(currentAct);
                 var compactSb = new StringBuilder();
-                compactSb.AppendLine("【ネオー選択別 1戦目カード報酬予測】");
-
-                Rng baseRng = PredictionCalculator.CreateBaseRng(player, PredictionState.GetLastAssumePendingTreasure());
-                float basePotionOdds = player.PlayerOdds.PotionReward.CurrentValue;
-                float baseRarityOdds = player.PlayerOdds.CardRarity.CurrentValue;
+                compactSb.AppendLine("【エンシェント選択別 1戦目カード報酬予測】");
 
                 for (int i = 0; i < NeowOptionNames.Count; i++)
                 {
                     string relicName = NeowOptionNames[i];
-                    bool isSelected = (i == SelectedNeowIndex);
+                    bool isSelected = (i == selectedCurrentIdx);
                     string marker = isSelected ? "👉 【選択中】" : "   ";
+
+                    var branchCarry = PredictionCalculator.CreateCarryForBranch(player, PredictionState.GetLastAssumePendingTreasure());
+                    if (i < ancientOptions.Count && ancientOptions[i].Relic != null)
+                    {
+                        AncientRelicPredictor.AdvanceCarryStateForAssumedRelic(player, ancientOptions[i].Relic, branchCarry);
+                    }
 
                     var sim = CombatSimulator.SimulateSingleCombat(
                         player,
-                        new Rng(baseRng.ToSerializable()),
-                        basePotionOdds,
-                        baseRarityOdds,
-                        RoomType.Monster
+                        branchCarry.RewardRng,
+                        branchCarry.PotionOdds,
+                        branchCarry.RarityOdds,
+                        RoomType.Monster,
+                        branchCarry.PlayerRelicBag,
+                        branchCarry.RelicCtx
                     );
                     compactSb.AppendLine($"{marker} {relicName}：{CombatSimulator.FormatCards(sim.Cards)}");
                 }
                 PredictionState.CompactPredictionText = compactSb.ToString().TrimEnd();
-
-                if (PlannedRoute.Count > 0)
-                {
-                    PredictionState.DetailedFutureText = PredictionCalculator.BuildPlannedRoutePredictionText(
-                        player,
-                        PredictionState.GetLastAssumePendingTreasure(),
-                        $"{triggerSource} / 仮定: {selectedRelicName}",
-                        PredictionState.GetPlannedRouteMutable(),
-                        selectedRelicName
-                    );
-                }
-                else
-                {
-                    PredictionState.DetailedFutureText =
-                        $"■ ネオー入場時点（選択中: {selectedRelicName}）\n" +
-                        $"※ マップでルートを右ドラッグすると、このレリックを選んだ場合の先々の予測が表示されます。\n" +
-                        $"--------------------------------------------------\n" +
-                        PredictionState.CompactPredictionText;
-                }
             }
             else
             {
@@ -168,25 +223,28 @@ public static class PredictionManager
                     $"・通常戦：{CombatSimulator.FormatCards(s1Normal.Cards)}\n" +
                     $"・エリート：{CombatSimulator.FormatCards(s1Elite.Cards)}\n" +
                     $"・ボス戦：{CombatSimulator.FormatCards(s1Boss.Cards)}";
-
-                if (PlannedRoute.Count > 0)
-                {
-                    PredictionState.DetailedFutureText = PredictionCalculator.BuildPlannedRoutePredictionText(
-                        player,
-                        PredictionState.GetLastAssumePendingTreasure(),
-                        triggerSource,
-                        PredictionState.GetPlannedRouteMutable()
-                    );
-                }
-                else
-                {
-                    PredictionState.DetailedFutureText = $"■ ルート未選択\n--------------------------------------------------\n" + PredictionState.CompactPredictionText;
-                }
             }
+
+            var actResult = PredictionCalculator.BuildActPrediction(
+                player,
+                PredictionState.GetLastAssumePendingTreasure(),
+                triggerSource,
+                targetAct,
+                PredictionState.GetPlannedRouteMutable
+            );
+            PredictionState.DetailedFutureText = actResult.CenterRouteText;
+            PredictionState.ActQueueOverviewText = actResult.RightQueueText;
+            PredictionState.CurrentQueueDisplay = actResult.QueueDisplay;
+            PredictionState.CurrentPlannedEventChoices = actResult.PlannedEventChoices;
+            PredictionState.CurrentCenterBlocks = actResult.CenterBlocks;
         }
         catch (Exception ex)
         {
             ModLogger.Error($"[Prediction] 予測テキスト再構築中にエラー: {ex}");
+        }
+        finally
+        {
+            RngConsumptionPatch.SuppressDepth = Math.Max(0, RngConsumptionPatch.SuppressDepth - 1);
         }
     }
 
@@ -205,12 +263,13 @@ public static class PredictionManager
         if (player == null) return;
         PredictionState.SetLastPlayer(player, assumePendingTreasure);
 
-        if (IsNeowActive)
+        int currentAct = player.RunState?.CurrentActIndex ?? 0;
+        if (player.RunState != null && player.RunState.ActFloor > 1)
         {
-            PredictionState.DeactivateNeow();
+            PredictionState.MarkAncientCompleted(currentAct);
         }
 
-        PredictionCalculator.PrunePassedNodes(player.RunState, PredictionState.GetPlannedRouteMutable());
+        PredictionCalculator.PrunePassedNodes(player.RunState, PredictionState.GetPlannedRouteMutable(currentAct));
         RebuildPredictionText(triggerSource);
 
         int floor = player.RunState?.TotalFloor ?? 0;
@@ -234,28 +293,48 @@ public static class PredictionManager
 
     public static void SetPlannedRoute(List<MapPoint> route)
     {
+        SetPlannedRouteForAct(PredictionState.SelectedActIndex, route);
+    }
+
+    public static void SetPlannedRouteForAct(int actIndex, List<MapPoint> route)
+    {
         Player? player = LastPlayer;
-        if (player?.RunState?.CurrentMapPoint != null && route.Count > 0)
+        IRunState? runState = player?.RunState;
+        bool isCurrentAct = (runState != null && actIndex == runState.CurrentActIndex);
+
+        if (runState != null && route.Count > 0)
         {
-            var current = player.RunState.CurrentMapPoint;
-            if (!current.Children.Any(c => c.coord.Equals(route[0].coord)))
+            ActMap? actMap = ActForecastService.GetOrCreateMapForAct(runState, actIndex);
+            MapPoint? origin = isCurrentAct
+                ? (runState.CurrentMapPoint ?? actMap?.StartingMapPoint)
+                : actMap?.StartingMapPoint;
+
+            if (origin != null && !origin.coord.Equals(route[0].coord) && !origin.Children.Any(c => c.coord.Equals(route[0].coord)))
             {
-                var bridge = current.BFS_FindPath(route[0]).ToList();
+                var bridge = origin.BFS_FindPath(route[0]).ToList();
                 if (bridge.Count > 1)
                 {
+                    var rest = route.Skip(1).ToList();
                     route.Clear();
                     route.AddRange(bridge.Skip(1));
+                    foreach (var step in rest)
+                    {
+                        if (!route.Any(p => p.coord.Equals(step.coord)))
+                        {
+                            route.Add(step);
+                        }
+                    }
                 }
             }
         }
 
-        var planned = PredictionState.GetPlannedRouteMutable();
+        var planned = PredictionState.GetPlannedRouteMutable(actIndex);
         planned.Clear();
         planned.AddRange(route);
 
         if (player != null)
         {
-            RebuildPredictionText("マップルート選択");
+            RebuildPredictionText($"Act {actIndex + 1} マップルート選択");
             PersistentOverlayUi.RefreshAllViews();
         }
     }

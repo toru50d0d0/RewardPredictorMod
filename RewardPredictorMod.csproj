@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -6,20 +6,38 @@
     <Nullable>enable</Nullable>
     <!-- ビルドしたDLLと依存ファイルを1つのフォルダにまとめる設定 -->
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <!-- 逆コンパイルソース・ローカル参照用・他Modフォルダをビルド対象から除外 -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);game_refs/**;reference_mods/**</DefaultItemExcludes>
+    <!-- VS Code C# Dev Kit の .NET 10 向け ProjectData タスクが .NET 9 SDK での通常ビルドに干渉するのを防止 -->
+    <EnableProjectDataOnBuild>false</EnableProjectDataOnBuild>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Sts2GameDir>G:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64</Sts2GameDir>
+    <Sts2RefDir Condition="Exists('$(Sts2GameDir)\sts2.dll')">$(Sts2GameDir)</Sts2RefDir>
+    <Sts2RefDir Condition="'$(Sts2RefDir)' == '' and Exists('game_refs\dll\sts2.dll')">game_refs\dll</Sts2RefDir>
+    <Sts2RefDir Condition="'$(Sts2RefDir)' == '' and Exists('game_refs\sts2.dll')">game_refs</Sts2RefDir>
+    <Sts2RefDir Condition="'$(Sts2RefDir)' == ''">$(Sts2GameDir)</Sts2RefDir>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Lib.Harmony" Version="2.3.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="events_config.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
   <!-- Slay the Spire 2 本体のDLLを参照する設定 -->
   <ItemGroup>
     <Reference Include="sts2">
-      <HintPath>G:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64\sts2.dll</HintPath>
+      <HintPath>$(Sts2RefDir)\sts2.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="GodotSharp">
-      <HintPath>G:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2\data_sts2_windows_x86_64\GodotSharp.dll</HintPath>
+      <HintPath>$(Sts2RefDir)\GodotSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
